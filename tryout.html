@@ -38,6 +38,11 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:8px 6px;bo
 .rv .k{background:color-mix(in srgb,var(--ok) 14%,transparent)}.rv .x{background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .exp{font-size:14px;border-left:3px solid var(--acc);padding:6px 10px;margin-top:6px;background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .pill{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
+.radars{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}.radar h3{font-size:15px;margin:0 0 2px}.radar svg{width:100%;height:auto;display:block}
+.radar text{fill:var(--mut);font-size:11px;font-family:inherit}.radar .lv{fill:var(--mut);font-size:9px}.radar ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--mut)}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.prof .card{padding:16px}.prof h3{font-size:16px;margin:0 0 2px}
+.radar text{font-size:11px;fill:var(--mut)}.radar .lb{fill:var(--ink);font-size:11.5px}.tl{font-size:14px;margin:8px 0 0;padding-left:18px}.tl li{margin:2px 0}
+.note{font-size:13px;color:var(--mut);margin-top:6px}.flag{color:var(--bad)}
 </style></head><body>
 <header><div><div class="t">Simulasi Tryout ProASN · CACT</div><div class="s" id="hs">Latihan mandiri, bukan aplikasi resmi BKN</div></div><div class="timer" id="tm" hidden></div></header>
 <div class="wrap" id="app"></div>
@@ -15845,6 +15850,7 @@ function endSec(){const s=S.ans[S.sec],kosong=s.filter(x=>x===null).length,rg=S.
 function next(){stopTimer();if(S.sec<S.secs.length-1){S.sec++;S.i=0;S.phase='intro';save();intro()}else finish()}
 function quit(){const sisa=S.secs.slice(S.sec+1).reduce((a,s)=>a+s.qs.length,0)+S.ans[S.sec].filter(x=>x===null).length;ask(`Akhiri tryout sekarang?\n${sisa} soal yang belum dikerjakan akan dihitung kosong. Hasil dan pembahasan tetap ditampilkan.`,finish)}
 function finish(){stopTimer();S.phase='done';save();result()}
+
 function result(){
  $('tm').hidden=true;$('hs').textContent=`${S.nama} · Hasil tryout`;
  const rows=[];let totS=0,totM=0,lik=0;
@@ -15854,8 +15860,40 @@ function result(){
  <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">skor soal bernilai</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">jawaban terbaik</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">menit terpakai</span></div></div>
  <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Terbaik</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
  ${lik?`<p class="mut">${lik} item Likert (gaya kerja dan preferensi karier) tidak dinilai benar-salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
- <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><button class="btn pri" onclick="clearS();home()">Tryout baru</button></div></div><div class="card" id="rv"></div>`;
+ <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><button class="btn pri" onclick="clearS();home()">Tryout baru</button></div></div>${profil()}<div class="card" id="rv"></div>`;
  $('app').innerHTML=h;review()}
+
+const DESC={
+"Jalur Manajerial":"memimpin, mengoordinasikan orang, dan mengambil keputusan unit",
+"Jalur Fungsional Keahlian":"pendalaman keahlian, analisis, dan kajian",
+"Jalur Pelaksana/Teknis":"pekerjaan operasional yang jelas dan langsung terlihat hasilnya"};
+function profil(){
+ const P={};
+ S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(!q.likert)return;const a=S.ans[si][k];if(a===null)return;
+  const p=q.opsi[a].poin;P[q.subtes]??={};const d=(P[q.subtes][q.kompetensi]??={v:[],rg:0});d.v.push(p);if(q.opsi[a].teks==='Ragu-Ragu')d.rg++}));
+ const subs=Object.keys(P);if(!subs.length)return '';
+ let h=`<div class="card" style="margin-bottom:16px"><h2>Profil karakteristik</h2><div class="mut">Skor 0–100 per dimensi, dari rata-rata jawaban Likert (pernyataan negatif sudah dibalik). Ini gambaran kecenderungan dari instrumen latihan, bukan hasil psikotes resmi.</div></div><div class="prof">`;
+ subs.forEach(s=>{
+  const dims=Object.entries(P[s]).map(([k,d])=>{const m=d.v.reduce((a,b)=>a+b,0)/d.v.length;const sd=Math.sqrt(d.v.reduce((a,b)=>a+(b-m)**2,0)/d.v.length);return{k,sc:Math.round((m-1)/4*100),sd,rg:d.rg,n:d.v.length}});
+  const sorted=dims.slice().sort((a,b)=>b.sc-a.sc),tot=dims.reduce((a,d)=>a+d.n,0),rg=dims.reduce((a,d)=>a+d.rg,0),inc=dims.filter(d=>d.n>2&&d.sd>1.3);
+  h+=`<div class="card"><h3>${esc(s)}</h3><div class="mut">${tot} jawaban</div>${radar(dims)}<ul class="tl">`;
+  if(s==='Minat Jalur Karier'){const t=sorted[0];h+=`<li>Paling condong ke <b>${esc(t.k)}</b> (${t.sc})${DESC[t.k]?`: ${DESC[t.k]}`:''}.</li>`;if(sorted[1]&&t.sc-sorted[1].sc<8)h+=`<li>Selisih dengan <b>${esc(sorted[1].k)}</b> (${sorted[1].sc}) tipis, jadi minatmu cukup seimbang di keduanya.</li>`}
+  else{h+=`<li>Paling menonjol: <b>${sorted.slice(0,2).map(d=>esc(d.k)+' ('+d.sc+')').join('</b>, <b>')}</b>.</li><li>Paling rendah: <b>${esc(sorted.at(-1).k)}</b> (${sorted.at(-1).sc}).</li>`}
+  if(sorted[0].sc-sorted.at(-1).sc<15)h+=`<li>Skor antardimensi rapat. Profil yang datar bisa berarti kamu fleksibel, atau terlalu sering memilih jawaban tengah.</li>`;
+  h+='</ul>';
+  if(rg/tot>0.35)h+=`<div class="note flag">${Math.round(rg/tot*100)}% jawaban "Ragu-Ragu". Terlalu banyak jawaban tengah membuat profil sulit dibaca.</div>`;
+  if(inc.length)h+=`<div class="note flag">Kurang konsisten di: ${inc.map(d=>esc(d.k)).join(', ')}. Pernyataan sejenis dijawab berbeda-beda.</div>`;
+  h+='</div>'});
+ return h+'</div>'}
+function radar(dims){
+ const W=320,H=260,cx=W/2,cy=H/2+4,R=88,n=dims.length,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
+ let g='';[25,50,75,100].forEach(l=>{g+=`<polygon points="${dims.map((_,i)=>pt(i,R*l/100).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
+ dims.forEach((d,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;
+  const[lx,ly]=pt(i,R+16),anc=Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end';const words=d.k.split(' ');const lines=[];words.forEach(w=>{if(lines.length&&(lines.at(-1)+' '+w).length<=16)lines[lines.length-1]+=' '+w;else lines.push(w)});
+  g+=`<text class="lb" x="${lx}" y="${ly-(lines.length-1)*6+(ly>cy+5?6:0)}" text-anchor="${anc}">${lines.map((l,j)=>`<tspan x="${lx}" dy="${j?12:0}">${esc(l)}</tspan>`).join('')}<tspan x="${lx}" dy="12" style="fill:var(--acc);font-weight:600">${d.sc}</tspan></text>`});
+ g+=`<polygon points="${dims.map((d,i)=>pt(i,R*Math.max(d.sc,2)/100).join(',')).join(' ')}" fill="var(--acc)" fill-opacity=".22" stroke="var(--acc)" stroke-width="2"/>`;
+ dims.forEach((d,i)=>{const[x,y]=pt(i,R*Math.max(d.sc,2)/100);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--acc)"><title>${esc(d.k)}: ${d.sc}</title></circle>`});
+ return `<svg class="radar" viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Radar ${dims.map(d=>d.k+' '+d.sc).join(', ')}">${g}</svg>`}
 function review(){
  const only=$('wr').checked;let h='<h2>Pembahasan</h2>',no=0;
  S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{no++;if(q.likert)return;const a=S.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));if(only&&a!==null&&q.opsi[a].poin===mx)return;
