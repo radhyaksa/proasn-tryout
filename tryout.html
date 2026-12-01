@@ -15799,9 +15799,10 @@ BANK.forEach((q,i)=>q._i=i);
 const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}};
 const hSave=a=>{if(!a.length){try{localStorage.removeItem(HKEY)}catch(e){}return true}for(let n=a.length;n>0;n--){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(-n)));return true}catch(e){}}return false};
 function ringkas(st){let s=0,m=0,ok=0,n=0;st.secs.forEach((x,si)=>x.qs.forEach((q,k)=>{if(q.likert)return;const a=st.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));n++;m+=mx;if(a===null)return;s+=q.opsi[a].poin;if(q.opsi[a].poin===mx)ok++}));return{pct:m?Math.round(s/m*100):null,ok,n,tot:st.secs.reduce((a,x)=>a+x.qs.length,0),bag:st.secs.map(x=>x.b)}}
+const findQ=q=>q._i??BANK.findIndex(b=>b.soal===q.soal&&b.opsi.every(p=>q.opsi.some(o=>o.teks===p.teks)));
 function pack(st){return{v:BVER,id:st.id||Date.now(),t:st.t||Date.now(),nama:st.nama,mode:st.mode,used:st.used,sum:ringkas(st),
- secs:st.secs.map((x,si)=>({b:x.b,sec:x.sec,q:x.qs.map(q=>q._i??BANK.findIndex(b=>b.soal===q.soal)),o:x.qs.map(q=>{const orig=BANK[q._i??BANK.findIndex(b=>b.soal===q.soal)];return q.opsi.map(o=>orig?orig.opsi.findIndex(p=>p.teks===o.teks):-1)}),a:st.ans[si],r:st.rg[si]}))}}
-function unpack(h){if(h.v!==BVER||h.secs.some(x=>x.q.some(i=>i<0)))return null;
+ secs:st.secs.map((x,si)=>({b:x.b,sec:x.sec,q:x.qs.map(findQ),o:x.qs.map(q=>{const orig=BANK[findQ(q)];return q.opsi.map(o=>orig?orig.opsi.findIndex(p=>p.teks===o.teks):-1)}),a:st.ans[si],r:st.rg[si]}))}}
+function unpack(h){if(h.v!==BVER||h.secs.some(x=>x.q.some(i=>i<0)||x.o.some(r=>r.some(j=>j<0))))return null;
  const secs=h.secs.map(x=>({b:x.b,sec:x.sec,qs:x.q.map((i,k)=>({...BANK[i],opsi:x.o[k].map(j=>BANK[i].opsi[j])}))}));
  return{id:h.id,t:h.t,nama:h.nama,mode:h.mode,secs,sec:secs.length-1,i:0,ans:h.secs.map(x=>x.a),rg:h.secs.map(x=>x.r),used:h.used,left:0,phase:'done',fromHist:true}}
 function histAdd(st){if(st.fromHist)return;const a=hLoad();st.id=st.id||Date.now();st.t=st.t||Date.now();if(a.some(x=>x.id===st.id))return;a.push(pack(st));hSave(a)}
