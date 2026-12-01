@@ -15792,6 +15792,24 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const clearS=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
 
+
+const HKEY="proasn_hist_v1";
+const BVER=(()=>{let h=0;BANK.forEach(q=>{for(const c of q.soal.slice(0,40))h=(h*31+c.charCodeAt(0))|0});return BANK.length+':'+h})();
+BANK.forEach((q,i)=>q._i=i);
+const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}};
+const hSave=a=>{for(let n=a.length;n>0;n--){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(-n)));return true}catch(e){}}return false};
+function ringkas(st){let s=0,m=0,ok=0,n=0;st.secs.forEach((x,si)=>x.qs.forEach((q,k)=>{if(q.likert)return;const a=st.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));n++;m+=mx;if(a===null)return;s+=q.opsi[a].poin;if(q.opsi[a].poin===mx)ok++}));return{pct:m?Math.round(s/m*100):null,ok,n,tot:st.secs.reduce((a,x)=>a+x.qs.length,0),bag:st.secs.map(x=>x.b)}}
+function pack(st){return{v:BVER,id:st.id||Date.now(),t:st.t||Date.now(),nama:st.nama,mode:st.mode,used:st.used,sum:ringkas(st),
+ secs:st.secs.map((x,si)=>({b:x.b,sec:x.sec,q:x.qs.map(q=>q._i??BANK.findIndex(b=>b.soal===q.soal)),o:x.qs.map(q=>{const orig=BANK[q._i??BANK.findIndex(b=>b.soal===q.soal)];return q.opsi.map(o=>orig?orig.opsi.findIndex(p=>p.teks===o.teks):-1)}),a:st.ans[si],r:st.rg[si]}))}}
+function unpack(h){if(h.v!==BVER||h.secs.some(x=>x.q.some(i=>i<0)))return null;
+ const secs=h.secs.map(x=>({b:x.b,sec:x.sec,qs:x.q.map((i,k)=>({...BANK[i],opsi:x.o[k].map(j=>BANK[i].opsi[j])}))}));
+ return{id:h.id,t:h.t,nama:h.nama,mode:h.mode,secs,sec:secs.length-1,i:0,ans:h.secs.map(x=>x.a),rg:h.secs.map(x=>x.r),used:h.used,left:0,phase:'done',fromHist:true}}
+function histAdd(st){if(st.fromHist)return;const a=hLoad();st.id=st.id||Date.now();st.t=st.t||Date.now();if(a.some(x=>x.id===st.id))return;a.push(pack(st));hSave(a)}
+function histHTML(){const a=hLoad().slice().reverse();if(!a.length)return '';
+ const md={full:'Simulasi penuh',mini:'Tryout ringkas',sub:'Latihan per subtes'};
+ return `<div class="card" style="margin-top:14px;padding:14px"><b>Riwayat tryout</b> <span class="mut">(${a.length}, tersimpan di browser ini)</span>${a.map(h=>{const s=h.sum,ok=h.v===BVER;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap"><div><div style="font-size:14px"><b>${new Date(h.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</b> · ${esc(md[h.mode]||h.mode)}</div><div class="mut">${esc(h.nama)} · ${s.tot} soal${s.pct!=null?` · skor ${s.pct}% (${s.ok}/${s.n} terbaik)`:' · Likert saja'} · ${esc(s.bag.map(b=>b.split(' ')[0]).join(', '))}${ok?'':' · <span class="flag">bank soal sudah berubah, tidak bisa dibuka</span>'}</div></div><span style="display:flex;gap:6px"><button class="btn" onclick="histDel(${h.id})">Hapus</button><button class="btn pri" ${ok?'':'disabled'} onclick="histOpen(${h.id})">Lihat hasil</button></span></div>`}).join('')}</div>`}
+function histOpen(id){const h=hLoad().find(x=>x.id===id);const st=h&&unpack(h);if(!st)return ask('Sesi ini tidak bisa dibuka karena bank soalnya sudah berubah.');S=st;result()}
+function histDel(id){ask('Hapus sesi ini dari riwayat?',()=>{hSave(hLoad().filter(x=>x.id!==id));home()})}
 function home(){
  stopTimer();$('tm').hidden=true;const old=load();
  let h=`<div class="center card"><h1>Simulasi Tryout ProASN</h1><div class="mut">${BANK.length} soal · susunan mengikuti ProASN 2026 (Potensi, Mansoskul, Literasi Digital, Preferensi Karier)</div>`;
@@ -15802,7 +15820,7 @@ function home(){
  <label><input type="radio" name="md" value="mini" onchange="modeUI()"><span><b>Tryout ringkas</b><br><span class="mut">Semua bagian, sebagian soal dari tiap subtes, waktu disesuaikan.</span></span></label>
  <label><input type="radio" name="md" value="sub" onchange="modeUI()"><span><b>Latihan per subtes</b><br><span class="mut">Pilih subtes tertentu.</span></span></label></div>
  <div id="opt"></div>
- <div class="bar"><span class="mut">Waktu mengikuti alokasi per bagian yang pernah diumumkan; tahun ini bisa berbeda.</span><button class="btn pri" onclick="begin()">Mulai</button></div></div>`;
+ <div class="bar"><span class="mut">Waktu mengikuti alokasi per bagian yang pernah diumumkan; tahun ini bisa berbeda.</span><button class="btn pri" onclick="begin()">Mulai</button></div></div>${''}`;h=h.replace(/<\/div>$/,histHTML()+'</div>');
  $('app').innerHTML=h;modeUI()}
 function modeUI(){
  const m=document.querySelector('[name=md]:checked').value;let h='';
@@ -15849,7 +15867,7 @@ function endSec(){const s=S.ans[S.sec],kosong=s.filter(x=>x===null).length,rg=S.
  ask(`Selesaikan bagian ini?${kosong?`\n${kosong} soal belum dijawab.`:''}${rg?`\n${rg} soal ditandai ragu-ragu.`:''}\nAnda tidak dapat kembali ke bagian ini.`,next)}
 function next(){stopTimer();if(S.sec<S.secs.length-1){S.sec++;S.i=0;S.phase='intro';save();intro()}else finish()}
 function quit(){const sisa=S.secs.slice(S.sec+1).reduce((a,s)=>a+s.qs.length,0)+S.ans[S.sec].filter(x=>x===null).length;ask(`Akhiri tryout sekarang?\n${sisa} soal yang belum dikerjakan akan dihitung kosong. Hasil dan pembahasan tetap ditampilkan.`,finish)}
-function finish(){stopTimer();S.phase='done';save();result()}
+function finish(){stopTimer();S.phase='done';save();histAdd(S);result()}
 
 function result(){
  $('tm').hidden=true;$('hs').textContent=`${S.nama} · Hasil tryout`;
@@ -15860,7 +15878,7 @@ function result(){
  <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">skor soal bernilai</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">jawaban terbaik</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">menit terpakai</span></div></div>
  <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Terbaik</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
  ${lik?`<p class="mut">${lik} item Likert (gaya kerja dan preferensi karier) tidak dinilai benar-salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
- <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${kemampuan()}${profil()}<div class="card" id="rv"></div>`;
+ <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${kemampuan()}${profil()}<div class="card" id="rv"></div>`;
  $('app').innerHTML=h;review()}
 
 const DESC={
@@ -15989,5 +16007,5 @@ function review(){
   h+=`<div class="exp">${esc(q.pembahasan||'')}</div></div>`}));
  $('rv').innerHTML=h}
 window.addEventListener('beforeunload',e=>{if(S&&S.phase==='exam'){save()}});
-const o=load();o&&o.phase==='done'?(S=o,result()):home();
+const o=load();if(o&&o.phase==='done'){try{histAdd(o)}catch(e){}}o&&o.phase==='done'?(S=o,result()):home();
 </script></body></html>
