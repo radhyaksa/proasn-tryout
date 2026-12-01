@@ -16043,7 +16043,7 @@ function review(){
  const only=$('wr').checked;let h='<h2>Pembahasan</h2>',no=0;
  S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{no++;if(q.likert)return;const a=S.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));if(only&&a!==null&&q.opsi[a].poin===mx)return;
   h+=`<div class="rv"><div class="mut">${no}. ${esc(q.subtes)} · ${esc(q.kompetensi)} <span class="pill">${a===null?'Kosong':q.opsi[a].poin===mx?'Tepat':'Poin '+q.opsi[a].poin}</span></div><p class="q" style="font-size:15px;margin:6px 0">${esc(q.soal)}</p>`;
-  q.opsi.forEach((o,j)=>h+=`<div class="o ${o.poin===mx?'k':''} ${a===j&&o.poin<mx?'x':''}">${L[j]}. ${esc(o.teks)} <span class="mut">(${o.poin})</span>${a===j?' ← jawaban Anda':''}</div>`);
+  q.opsi.forEach((o,j)=>h+=`<div class="o ${o.poin===mx?'k':''} ${a===j&&o.poin<mx?'x':''}">${L[j]}. ${esc(o.teks)} <span class="mut">(${o.poin})</span>${o.poin===mx?' <b style="color:var(--ok)">✓ Kunci</b>':''}${a===j?` <b style="color:${o.poin===mx?'var(--ok)':'var(--bad)'}">← Jawaban Anda</b>`:''}</div>`);
   h+=`<div class="exp">${esc(q.pembahasan||'')}</div></div>`}));
  $('rv').innerHTML=h}
 window.addEventListener('beforeunload',e=>{if(S&&S.phase==='exam'){save()}});
