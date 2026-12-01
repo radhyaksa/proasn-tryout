@@ -15797,7 +15797,7 @@ const HKEY="proasn_hist_v1";
 const BVER=(()=>{let h=0;BANK.forEach(q=>{for(const c of q.soal.slice(0,40))h=(h*31+c.charCodeAt(0))|0});return BANK.length+':'+h})();
 BANK.forEach((q,i)=>q._i=i);
 const hLoad=()=>{try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}};
-const hSave=a=>{for(let n=a.length;n>0;n--){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(-n)));return true}catch(e){}}return false};
+const hSave=a=>{if(!a.length){try{localStorage.removeItem(HKEY)}catch(e){}return true}for(let n=a.length;n>0;n--){try{localStorage.setItem(HKEY,JSON.stringify(a.slice(-n)));return true}catch(e){}}return false};
 function ringkas(st){let s=0,m=0,ok=0,n=0;st.secs.forEach((x,si)=>x.qs.forEach((q,k)=>{if(q.likert)return;const a=st.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));n++;m+=mx;if(a===null)return;s+=q.opsi[a].poin;if(q.opsi[a].poin===mx)ok++}));return{pct:m?Math.round(s/m*100):null,ok,n,tot:st.secs.reduce((a,x)=>a+x.qs.length,0),bag:st.secs.map(x=>x.b)}}
 function pack(st){return{v:BVER,id:st.id||Date.now(),t:st.t||Date.now(),nama:st.nama,mode:st.mode,used:st.used,sum:ringkas(st),
  secs:st.secs.map((x,si)=>({b:x.b,sec:x.sec,q:x.qs.map(q=>q._i??BANK.findIndex(b=>b.soal===q.soal)),o:x.qs.map(q=>{const orig=BANK[q._i??BANK.findIndex(b=>b.soal===q.soal)];return q.opsi.map(o=>orig?orig.opsi.findIndex(p=>p.teks===o.teks):-1)}),a:st.ans[si],r:st.rg[si]}))}}
@@ -15809,7 +15809,7 @@ function histHTML(){const a=hLoad().slice().reverse();if(!a.length)return '';
  const md={full:'Simulasi penuh',mini:'Tryout ringkas',sub:'Latihan per subtes'};
  return `<div class="card" style="margin-top:14px;padding:14px"><b>Riwayat tryout</b> <span class="mut">(${a.length}, tersimpan di browser ini)</span>${a.map(h=>{const s=h.sum,ok=h.v===BVER;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap"><div><div style="font-size:14px"><b>${new Date(h.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</b> · ${esc(md[h.mode]||h.mode)}</div><div class="mut">${esc(h.nama)} · ${s.tot} soal${s.pct!=null?` · skor ${s.pct}% (${s.ok}/${s.n} terbaik)`:' · Likert saja'} · ${esc(s.bag.map(b=>b.split(' ')[0]).join(', '))}${ok?'':' · <span class="flag">bank soal sudah berubah, tidak bisa dibuka</span>'}</div></div><span style="display:flex;gap:6px"><button class="btn" onclick="histDel(${h.id})">Hapus</button><button class="btn pri" ${ok?'':'disabled'} onclick="histOpen(${h.id})">Lihat hasil</button></span></div>`}).join('')}</div>`}
 function histOpen(id){const h=hLoad().find(x=>x.id===id);const st=h&&unpack(h);if(!st)return ask('Sesi ini tidak bisa dibuka karena bank soalnya sudah berubah.');S=st;result()}
-function histDel(id){ask('Hapus sesi ini dari riwayat?',()=>{hSave(hLoad().filter(x=>x.id!==id));home()})}
+function histDel(id){ask('Hapus sesi ini dari riwayat?',()=>{hSave(hLoad().filter(x=>x.id!==id));const c=load();if(c&&c.id===id)clearS();home()})}
 function home(){
  stopTimer();$('tm').hidden=true;const old=load();
  let h=`<div class="center card"><h1>Simulasi Tryout ProASN</h1><div class="mut">${BANK.length} soal · susunan mengikuti ProASN 2026 (Potensi, Mansoskul, Literasi Digital, Preferensi Karier)</div>`;
@@ -15867,7 +15867,7 @@ function endSec(){const s=S.ans[S.sec],kosong=s.filter(x=>x===null).length,rg=S.
  ask(`Selesaikan bagian ini?${kosong?`\n${kosong} soal belum dijawab.`:''}${rg?`\n${rg} soal ditandai ragu-ragu.`:''}\nAnda tidak dapat kembali ke bagian ini.`,next)}
 function next(){stopTimer();if(S.sec<S.secs.length-1){S.sec++;S.i=0;S.phase='intro';save();intro()}else finish()}
 function quit(){const sisa=S.secs.slice(S.sec+1).reduce((a,s)=>a+s.qs.length,0)+S.ans[S.sec].filter(x=>x===null).length;ask(`Akhiri tryout sekarang?\n${sisa} soal yang belum dikerjakan akan dihitung kosong. Hasil dan pembahasan tetap ditampilkan.`,finish)}
-function finish(){stopTimer();S.phase='done';save();histAdd(S);result()}
+function finish(){stopTimer();S.phase='done';S.id=S.id||Date.now();S.t=S.t||Date.now();save();histAdd(S);result()}
 
 function result(){
  $('tm').hidden=true;$('hs').textContent=`${S.nama} · Hasil tryout`;
@@ -16007,5 +16007,5 @@ function review(){
   h+=`<div class="exp">${esc(q.pembahasan||'')}</div></div>`}));
  $('rv').innerHTML=h}
 window.addEventListener('beforeunload',e=>{if(S&&S.phase==='exam'){save()}});
-const o=load();if(o&&o.phase==='done'){try{histAdd(o)}catch(e){}}o&&o.phase==='done'?(S=o,result()):home();
+const o=load();if(o&&o.phase==='done'&&!o.id){try{o.id=Date.now();o.t=o.t||o.id;histAdd(o);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}o&&o.phase==='done'?(S=o,result()):home();
 </script></body></html>
