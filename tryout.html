@@ -15781,6 +15781,9 @@ const BANK=[
 ];
 const SEQ=[{b:"Potensi",m:139},{b:"Kompetensi Manajerial dan Sosial Kultural",m:42},{b:"Literasi Digital",m:27},{b:"Preferensi Karier (Tripatha)",m:35}];
 const L="ABCDE",KEY="proasn_tryout_v1";
+const TAB=Math.random().toString(36).slice(2);let warned=false;
+window.addEventListener('storage',e=>{if(e.key!==KEY||!S||S.phase!=='exam'||warned)return;let o=null;try{o=JSON.parse(e.newValue)}catch(x){}if(o&&o.tab&&o.tab!==TAB){warned=true;ask('Tryout ini juga sedang terbuka di tab atau jendela lain. Agar jawaban tidak saling menimpa, tutup tab lain dan lanjutkan di satu tab saja.')}});
+
 const $=id=>document.getElementById(id);
 function ask(msg,onYes,okOnly){const m=$('md');$('mdt').textContent=msg;const y=$('mdy'),n=$('mdn');n.hidden=!onYes||!!okOnly;y.textContent=onYes&&!okOnly?'Ya':'OK';
  const close=()=>{m.hidden=true;m.style.display='none'};y.onclick=()=>{close();onYes&&onYes()};n.onclick=close;m.hidden=false;m.style.display='grid';y.focus()}
@@ -15788,7 +15791,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const subsOf=b=>[...new Set(BANK.filter(q=>q.bagian===b).map(q=>q.subtes))];
 let S=null,tick=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{if(S)S.tab=TAB;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const clearS=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
 
