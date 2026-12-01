@@ -15878,7 +15878,7 @@ function result(){
  <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">skor soal bernilai</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">jawaban terbaik</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">menit terpakai</span></div></div>
  <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Terbaik</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
  ${lik?`<p class="mut">${lik} item Likert (gaya kerja dan preferensi karier) tidak dinilai benar-salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
- <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${kemampuan()}${profil()}<div class="card" id="rv"></div>`;
+ <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${laporanResmi()}${kemampuan()}${profil()}<div class="card" id="rv"></div>`;
  $('app').innerHTML=h;review()}
 
 const DESC={
@@ -15957,6 +15957,42 @@ function kualitas(R){
  if(inc.length)out.push(`<li class="flag">Kurang konsisten pada: ${inc.map(esc).join(', ')}.</li>`);else out.push('<li>Jawaban pada pernyataan sejenis konsisten.</li>');
  if(ext<0.1)out.push('<li>Hampir tidak memakai pilihan ekstrem. Perbedaan antardimensi bisa tampak lebih kecil dari kenyataannya.</li>');
  return `<ul class="tl">${out.join('')}</ul><div class="note">Ambang di atas adalah patokan kasar, bukan standar psikometri.</div>`}
+
+const KOMP=["Integritas","Kerja Sama","Komunikasi","Orientasi pada Hasil","Pelayanan Publik","Pengembangan Diri dan Orang Lain","Mengelola Perubahan","Pengambilan Keputusan","Perekat Bangsa"];
+const SARAN={"Integritas":"biasakan mengingatkan rekan secara santun saat ada praktik yang tidak sesuai aturan, dan sampaikan informasi apa adanya",
+"Kerja Sama":"aktif menawarkan bantuan, berbagi informasi, dan menyepakati pembagian tugas bersama tim",
+"Komunikasi":"latih mendengar aktif dan menyesuaikan bahasa dengan audiens; susun paparan yang ringkas",
+"Orientasi pada Hasil":"tetapkan target pribadi di atas standar dan cari metode kerja alternatif tanpa mengorbankan mutu",
+"Pelayanan Publik":"gali kebutuhan pengguna layanan dan jelaskan keputusan secara objektif tetap dalam aturan",
+"Pengembangan Diri dan Orang Lain":"berikan contoh dan panduan praktis kepada rekan, pastikan penjelasan dipahami",
+"Mengelola Perubahan":"pelajari sistem atau proses baru tanpa menunggu arahan dan sesuaikan cara kerja lama",
+"Pengambilan Keputusan":"analisis informasi lebih dalam dan bandingkan beberapa alternatif sebelum memutuskan",
+"Perekat Bangsa":"jaga netralitas, hargai perbedaan, dan kelola emosi saat menghadapi konflik karena perbedaan latar belakang"};
+const LD4=["Digital Culture","Digital Ethics","Digital Safety","Digital Skills"];
+function kat(v,std){return v>=std+0.75?['Di atas standar','var(--ok)']:v>=std?['Memenuhi standar','var(--acc)']:v>=std-0.5?['Mendekati standar','var(--warn)']:['Di bawah standar','var(--bad)']}
+function radarN(labels,vals,max,ticks){const dims=labels.map((k,i)=>({k,sc:Math.round(vals[i]/max*100),raw:vals[i]}));let s=radar(dims);
+ return s.replace(/>(\d+)<\/tspan><\/text>/g,(m,p,o)=>m)}
+function laporanResmi(){
+ const mk={},ld={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const a=S.ans[si][k];
+  if(q.bagian.startsWith('Kompetensi')&&!q.likert){const z=(mk[q.kompetensi]??={s:0,n:0});z.n++;z.s+=a===null?1:q.opsi[a].poin}
+  if(q.bagian==='Literasi Digital'){const z=(ld[q.subtes]??={ok:0,n:0});z.n++;if(a!==null&&q.opsi[a].poin===5)z.ok++}}));
+ let h='';const km=KOMP.filter(k=>mk[k]);
+ if(km.length){const val=k=>Math.round((1+(mk[k].s/mk[k].n-1)*3/4)*100)/100;const vs=km.map(val),tot=vs.reduce((a,b)=>a+b,0),lvl=Math.floor(tot/km.length+1e-9);
+  h+=`<div class="card" style="margin-bottom:16px"><h2>Manajerial dan Sosiokultural</h2><div class="mut">Skala 1–4 per kompetensi, mengikuti tampilan laporan ProASN. Standar jabatan Ahli Pertama: level 2. Konversi dari skor soal ke skala 1–4 adalah perkiraan penyusun tryout.</div>
+  <div class="prof" style="margin-top:12px"><div>${radar(km.map((k,i)=>({k:k.replace('Pengembangan Diri dan Orang Lain','Pengembangan Diri & Orla'),sc:Math.round((vs[i]-1)/3*100),lab:vs[i]})))}</div><div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${km.map((k,i)=>{const[c,col]=kat(vs[i],2);return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center"><div class="mut" style="font-size:12px;text-transform:uppercase">${esc(k)}</div><div style="font-size:22px;font-weight:700;color:${col}">${vs[i]}<span class="mut" style="font-size:13px;font-weight:400"> /4</span></div><div style="font-size:12px;color:${col}">${c}</div></div>`}).join('')}</div>
+  <table style="margin-top:12px"><tr><td>Level kompetensi</td><td class="n"><b>${lvl}</b></td></tr><tr><td>Nilai kuantitatif (jumlah ${km.length} kompetensi, maks. ${km.length*4})</td><td class="n"><b>${Math.round(tot*100)/100}</b></td></tr></table></div></div>`;
+  const low=km.map((k,i)=>[k,vs[i]]).sort((a,b)=>a[1]-b[1]);const hi=low.slice().reverse();
+  h+=`<h3 style="font-size:15px;margin:12px 0 4px">Deskripsi</h3><p style="margin:4px 0">Secara umum, kompetensi manajerial dan sosiokultural Anda berada pada <b>level ${lvl}</b>, ${lvl>=3?'di atas':lvl>=2?'sesuai dengan':'di bawah'} standar jabatan Ahli Pertama. Kekuatan relatif ada pada <b>${esc(hi[0][0])}</b> (${hi[0][1]})${hi[1]?` dan <b>${esc(hi[1][0])}</b> (${hi[1][1]})`:''}.</p>
+  <h3 style="font-size:15px;margin:12px 0 4px">Saran pengembangan</h3><ul class="tl">${low.slice(0,3).map(([k,v])=>`<li><b>${esc(k)}</b> (${v}): ${SARAN[k]||''}.</li>`).join('')}</ul></div>`}
+ const lk=LD4.filter(k=>ld[k]);
+ if(lk.length){const vs=lk.map(k=>Math.round(ld[k].ok/ld[k].n*5*10)/10),avg=vs.reduce((a,b)=>a+b,0)/lk.length;
+  const lvLD=avg>=4.5?'Mahir':avg>=3.5?'Cakap':avg>=2.5?'Dasar':'Perlu pengembangan';
+  h+=`<div class="card" style="margin-bottom:16px"><h2>Literasi Digital</h2><div class="mut">Skala 0–5 per pilar, seperti bagian Kompetensi Digital di laporan ProASN. Label level adalah perkiraan; ambang resminya tidak dipublikasikan.</div>
+  <div class="prof" style="margin-top:12px"><div>${radar(lk.map((k,i)=>({k,sc:Math.round(vs[i]/5*100),lab:vs[i]})))}</div><div>${lk.map((k,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>${vs[i]}/5</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${vs[i]*20}%;background:var(--acc);border-radius:5px"></div></div></div>`).join('')}
+  <table><tr><td>Rata-rata pilar</td><td class="n"><b>${Math.round(avg*10)/10} /5</b></td></tr><tr><td>Kategori (perkiraan)</td><td class="n"><b>${lvLD}</b></td></tr></table></div></div>
+  <p class="note">Laporan resmi juga memuat blok Teknologi dan Infrastruktur (Tata Kelola TI, Infrastruktur TI, Sistem Informasi dan Multimedia). Blok ini tidak disimulasikan di tryout. Pada contoh laporan resmi, nilainya 0/5 untuk peserta non-TI.</p></div>`}
+ return h}
 function kemampuan(){
  const g={},mk={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.likert)return;const a=S.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));const r=(g[q.subtes]??={b:q.bagian,ok:0,n:0,s:0,m:0});r.n++;r.m+=mx;
   if(q.bagian.startsWith('Kompetensi')){const z=(mk[q.kompetensi]??={s:0,m:0});z.m+=mx;if(a!==null)z.s+=q.opsi[a].poin}
@@ -15991,13 +16027,13 @@ function profil(){
   h+='</div>'});
  return h+'</div>'}
 function radar(dims){
- const W=320,H=260,cx=W/2,cy=H/2+4,R=88,n=dims.length,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
+ const W=420,H=260,cx=W/2,cy=H/2+4,R=88,n=dims.length,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
  let g='';[25,50,75,100].forEach(l=>{g+=`<polygon points="${dims.map((_,i)=>pt(i,R*l/100).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
  dims.forEach((d,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;
   const[lx,ly]=pt(i,R+16),anc=Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end';const words=d.k.split(' ');const lines=[];words.forEach(w=>{if(lines.length&&(lines.at(-1)+' '+w).length<=16)lines[lines.length-1]+=' '+w;else lines.push(w)});
-  g+=`<text class="lb" x="${lx}" y="${ly-(lines.length-1)*6+(ly>cy+5?6:0)}" text-anchor="${anc}">${lines.map((l,j)=>`<tspan x="${lx}" dy="${j?12:0}">${esc(l)}</tspan>`).join('')}<tspan x="${lx}" dy="12" style="fill:var(--acc);font-weight:600">${d.sc}</tspan></text>`});
+  g+=`<text class="lb" x="${lx}" y="${ly-(lines.length-1)*6+(ly>cy+5?6:0)}" text-anchor="${anc}">${lines.map((l,j)=>`<tspan x="${lx}" dy="${j?12:0}">${esc(l)}</tspan>`).join('')}<tspan x="${lx}" dy="12" style="fill:var(--acc);font-weight:600">${d.lab??d.sc}</tspan></text>`});
  g+=`<polygon points="${dims.map((d,i)=>pt(i,R*Math.max(d.sc,2)/100).join(',')).join(' ')}" fill="var(--acc)" fill-opacity=".08" stroke="var(--acc)" stroke-width="2"/>`;
- dims.forEach((d,i)=>{const[x,y]=pt(i,R*Math.max(d.sc,2)/100);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--acc)"><title>${esc(d.k)}: ${d.sc}</title></circle>`});
+ dims.forEach((d,i)=>{const[x,y]=pt(i,R*Math.max(d.sc,2)/100);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--acc)"><title>${esc(d.k)}: ${d.lab??d.sc}</title></circle>`});
  return `<svg class="radar" viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Radar ${dims.map(d=>d.k+' '+d.sc).join(', ')}">${g}</svg>`}
 function review(){
  const only=$('wr').checked;let h='<h2>Pembahasan</h2>',no=0;
