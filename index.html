@@ -103,7 +103,9 @@ function home(){
 function modeUI(){
  const m=document.querySelector('[name=md]:checked').value;let h='';
  if(m==='mini')h=`<div class="field"><label for="per">Soal per subtes</label><select id="per"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>`;
- if(m==='sub'){h='<div class="subs">';SEQ.forEach(s=>subsOf(s.b).forEach(x=>h+=`<label><input type="checkbox" class="sb" value="${esc(s.b+'||'+x)}"> ${esc(x)}</label>`));h+=`</div><div class="field"><label for="per">Soal per subtes</label><select id="per"><option>10</option><option selected>20</option><option value="999">Semua</option></select></div>`}
+ if(m==='sub'){h='';SEQ.forEach((s,gi)=>{const subs=subsOf(s.b);if(!subs.length)return;const n=BANK.filter(q=>q.bagian===s.b).length;
+  h+=`<div class="sec" style="margin-top:6px"><label style="font-weight:600"><input type="checkbox" onchange="document.querySelectorAll('.sb[data-g=\\'${gi}\\']').forEach(c=>c.checked=this.checked)"> ${esc(s.b)} <span class="mut" style="font-weight:400">(${n} soal · centang semua)</span></label><div class="subs" style="margin:4px 0 0 26px">`;
+  subs.forEach(x=>h+=`<label><input type="checkbox" class="sb" data-g="${gi}" value="${esc(s.b+'||'+x)}"> ${esc(x)} <span class="mut">(${BANK.filter(q=>q.bagian===s.b&&q.subtes===x).length})</span></label>`);h+='</div></div>'});h+=`<div class="field"><label for="per">Soal per subtes</label><select id="per"><option>10</option><option selected>20</option><option value="999">Semua</option></select></div>`}
  $('opt').innerHTML=h}
 function begin(){
  const m=document.querySelector('[name=md]:checked').value,nama=$('nm').value.trim()||'Peserta';
