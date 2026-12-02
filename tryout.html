@@ -106,7 +106,7 @@ function modeUI(){
  if(m==='mini')h=`<div class="field"><label for="per">Soal per subtes</label><select id="per"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>`;
  if(m==='sub'){h='';SEQ.forEach((s,gi)=>{const subs=subsOf(s.b);if(!subs.length)return;const n=BANK.filter(q=>q.bagian===s.b).length;
   h+=`<div class="sec" style="margin-top:6px"><label style="font-weight:600"><input type="checkbox" onchange="document.querySelectorAll('.sb[data-g=\\'${gi}\\']').forEach(c=>c.checked=this.checked)"> ${esc(s.b)} <span class="mut" style="font-weight:400">(${n} soal · centang semua)</span></label><div class="subs" style="margin:4px 0 0 26px">`;
-  subs.forEach(x=>h+=`<label><input type="checkbox" class="sb" data-g="${gi}" value="${esc(s.b+'||'+x)}"> <span>${esc(x)} <span class="mut">(${BANK.filter(q=>q.bagian===s.b&&q.subtes===x).length})</span>${SUBDESC[x]?`<br><span class="mut" style="font-size:12px">${esc(SUBDESC[x])}</span>`:''}</span></label>`);h+='</div></div>'});h+=`<div class="field"><label for="per">Soal per subtes</label><select id="per"><option>10</option><option selected>20</option><option value="999">Semua</option></select></div>`}
+  subs.forEach(x=>h+=`<label><input type="checkbox" class="sb" data-g="${gi}" value="${esc(s.b+'||'+x)}"> <span>${esc(x)} <span class="mut">(${BANK.filter(q=>q.bagian===s.b&&q.subtes===x).length})</span></span></label>`);h+='</div></div>'});h+=`<div class="field"><label for="per">Soal per subtes</label><select id="per"><option>10</option><option selected>20</option><option value="999">Semua</option></select></div>`}
  $('opt').innerHTML=h}
 function begin(){
  const m=document.querySelector('[name=md]:checked').value,nama=$('nm').value.trim()||'Peserta';
@@ -124,7 +124,7 @@ function intro(){
  const subs=[...new Set(s.qs.map(q=>q.subtes))];
  $('app').innerHTML=`<div class="center card"><div class="mut">Bagian ${S.sec+1} dari ${S.secs.length}</div><h1>${esc(s.b)}</h1>
  <div class="stat"><div><b>${s.qs.length}</b><span class="mut">soal</span></div><div><b>${Math.round(s.sec/60)}</b><span class="mut">menit</span></div><div><b>${subs.length}</b><span class="mut">subtes</span></div></div>
- <ul class="tl">${subs.map(x=>`<li><b>${esc(x)}</b>${SUBDESC[x]?': '+esc(SUBDESC[x]):''}</li>`).join('')}</ul>
+ <div class="mut">${subs.map(esc).join(' · ')}</div>
  <ul class="mut" style="padding-left:18px">${s.b.startsWith('Preferensi')||s.qs.every(q=>q.likert)?'<li>Tidak ada jawaban benar atau salah. Jawablah sesuai diri Anda.</li>':'<li>Pilih satu jawaban yang paling tepat. Tidak ada pengurangan nilai untuk jawaban salah.</li>'}<li>Gunakan tombol <b>Ragu-ragu</b> untuk menandai soal yang ingin ditinjau kembali.</li><li>Waktu habis akan menutup bagian ini secara otomatis.</li></ul>
  <div class="bar"><button class="btn" onclick="ask('Akhiri tryout dan lihat hasil?',finish)">Akhiri tryout</button><button class="btn pri" onclick="S.phase='exam';S.i=0;save();exam()">Mulai bagian ini</button></div></div>`}
 function exam(){
