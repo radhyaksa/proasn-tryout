@@ -156,7 +156,7 @@ function result(){
  <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">skor soal bernilai</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">jawaban terbaik</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">menit terpakai</span></div></div>
  <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Terbaik</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
  ${lik?`<p class="mut">${lik} item Likert (gaya kerja dan preferensi karier) tidak dinilai benar-salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
- <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${psikogram()}${laporanResmi()}${holland()}${kemampuan()}${profil()}<div class="card" id="rv"></div>`;
+ <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${ringkasan()}${psikogram()}${laporanResmi()}${holland()}${kemampuan()}${profilPotensi()}<div class="card" id="rv"></div>`;
  $('app').innerHTML=h;review()}
 
 const DESC={
@@ -257,7 +257,7 @@ function holland(){const P={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const 
  const tie=sc[2].sc===sc[3].sc;
  return `<div class="card" style="margin-bottom:16px"><h2>Tripatha Karier: kode minat ${code}</h2><div class="mut">Kode tiga huruf Holland (RIASEC): tiga tipe minat tertinggi, huruf pertama paling dominan. Skor 0–100 per tipe dari jawaban suka/mampu/tertarik dan penilaian diri skala 1–6.</div>
  <div class="prof" style="margin-top:12px"><div>${radar(Object.keys(RIA).map(k=>({k:k+' ('+RIA[k][0]+')',sc:sc.find(d=>d.k===k).sc})))}</div><div><ul class="tl">${sc.slice(0,3).map((d,i)=>`<li><b>${RIA[d.k][0]} · ${d.k}</b> (${d.sc}): ${RIA[d.k][1]}${i===0?'. Ini minat paling dominan':''}.</li>`).join('')}</ul>
- ${tie?`<p class="note">Skor tipe ketiga dan keempat sama (${sc[2].k} dan ${sc[3].k}), jadi huruf ketiga bisa dibaca bergantian.</p>`:''}
+ <p style="margin:8px 0 0">Arah jalur yang paling sejalan: <b>${JALUR[RIA[sc[0].k][0]]}</b>.</p>${tie?`<p class="note">Skor tipe ketiga dan keempat sama (${sc[2].k} dan ${sc[3].k}), jadi huruf ketiga bisa dibaca bergantian.</p>`:''}
  <p class="note">Tipe terendah: ${sc.at(-1).k} (${sc.at(-1).sc}). Butir disusun penyusun tryout dengan mengadaptasi pola Self-Directed Search; bukan instrumen resmi BKN.</p></div></div></div>`}
 const ASPEK={"Pola Gambar":"Kemampuan Intelektual","Kecepatan dan Ketelitian":"Kemampuan Intelektual","Berpikir Kritis":"Berpikir Kritis dan Strategis"};
 function psikogram(){const A={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.bagian!=='Potensi')return;const a=S.ans[si][k];let asp,v;
@@ -294,31 +294,57 @@ function kemampuan(){
  const lv=p=>p>=80?['Kuat','var(--ok)']:p>=60?['Cukup','var(--warn)']:['Perlu latihan','var(--bad)'];
  let h=`<div class="card" style="margin-bottom:16px"><h2>Peta kemampuan</h2><div class="mut">Persentase skor dari skor maksimum per subtes.</div><div style="margin:12px 0">`;
  ks.forEach(([k,r])=>{const p=Math.round(r.s/r.m*100),[l,c]=lv(p);h+=`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(k)} <span class="mut">· ${r.ok}/${r.n} jawaban terbaik</span></span><b style="color:${c}">${p}% · ${l}</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${p}%;background:${c};border-radius:5px"></div></div></div>`});
- h+='</div>';const sorted=ks.map(([k,r])=>[k,Math.round(r.s/r.m*100)]).sort((a,b)=>a[1]-b[1]);const tips={"Kemampuan Verbal":"perbanyak latihan sinonim, antonim, dan analogi; cek makna kata di KBBI","Kemampuan Numerik":"latih deret angka dan persentase dengan batas waktu","Penalaran Logis":"latih silogisme (semua/sebagian/tidak ada) dan soal urutan dengan menggambar diagram","Penalaran Abstrak":"cari satu aturan pola dulu (jumlah, rotasi, atau posisi) sebelum melihat opsi","Manajerial":"pilih opsi yang bertindak sendiri, menuntaskan masalah, dan tetap dalam aturan","Sosial Kultural":"utamakan sikap netral, menghargai perbedaan, dan merujuk ke pihak berwenang","Digital Safety":"ingat: jangan klik tautan mencurigakan, jangan bagikan kata sandi, laporkan ke TI","Digital Ethics":"verifikasi dulu sebelum menyebarkan, cantumkan sumber","Digital Skills":"utamakan kanal resmi dan kolaborasi dengan kontrol akses","Digital Culture":"jaga netralitas dan martabat ASN di media sosial"};
+ h+='</div>';const sorted=ks.map(([k,r])=>[k,Math.round(r.s/r.m*100)]).sort((a,b)=>a[1]-b[1]);const tips={"Pola Gambar":"baca per baris: cek apakah kolom 3 hasil penggabungan, pengurangan, atau beda garis kolom 1 dan 2; untuk bidang hitam, pastikan setiap bentuk muncul sekali per baris dan kolom","Kecepatan dan Ketelitian":"bandingkan digit dari kiri; untuk bilangan negatif, yang nilai mutlaknya lebih kecil justru lebih besar; jaga ritme, jangan terpaku satu soal","Berpikir Kritis":"nilai hanya berdasarkan teks: Benar bila pasti mengikuti, Salah bila bertentangan, Data Tidak Cukup bila teks tidak memberi petunjuk","Kemampuan Verbal":"perbanyak latihan sinonim, antonim, dan analogi; cek makna kata di KBBI","Kemampuan Numerik":"latih deret angka dan persentase dengan batas waktu","Penalaran Logis":"latih silogisme (semua/sebagian/tidak ada) dan soal urutan dengan menggambar diagram","Penalaran Abstrak":"cari satu aturan pola dulu (jumlah, rotasi, atau posisi) sebelum melihat opsi","Manajerial":"pilih opsi yang bertindak sendiri, menuntaskan masalah, dan tetap dalam aturan","Sosial Kultural":"utamakan sikap netral, menghargai perbedaan, dan merujuk ke pihak berwenang","Digital Safety":"ingat: jangan klik tautan mencurigakan, jangan bagikan kata sandi, laporkan ke TI","Digital Ethics":"verifikasi dulu sebelum menyebarkan, cantumkan sumber","Digital Skills":"utamakan kanal resmi dan kolaborasi dengan kontrol akses","Digital Culture":"jaga netralitas dan martabat ASN di media sosial"};
  const weak=sorted.filter(([,p])=>p<70).slice(0,3);
  if(weak.length)h+=`<h3 style="font-size:15px;margin:8px 0 4px">Prioritas latihan</h3><ul class="tl">${weak.map(([k,p])=>`<li><b>${esc(k)}</b> (${p}%)${tips[k]?': '+tips[k]:''}.</li>`).join('')}</ul>`;
  else h+=`<p class="mut">Semua subtes di atas 70%. Pertahankan, lalu latih kecepatan.</p>`;
  const mkE=Object.entries(mk);if(mkE.length){const w=mkE.map(([k,z])=>[k,Math.round(z.s/z.m*100)]).sort((a,b)=>a[1]-b[1]);
   h+=`<h3 style="font-size:15px;margin:12px 0 4px">Kompetensi manajerial dan sosial kultural</h3><div class="mut">Kompetensi terlemah: ${w.slice(0,2).map(([k,p])=>`<b>${esc(k)}</b> (${p}%)`).join(', ')}. Baca ulang pembahasan soal-soal kompetensi ini di bawah.</div>`}
  return h+'</div>'}
-function profil(){
- const P={};
- S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(!q.likert||q.forced)return;const a=S.ans[si][k];if(a===null)return;
-  const p=nz(q,q.opsi[a].poin);P[q.subtes]??={};const d=(P[q.subtes][q.kompetensi]??={v:[],rg:0});d.v.push(p);if(q.opsi[a].teks==='Ragu-Ragu')d.rg++}));
- const subs=Object.keys(P);if(!subs.length)return '';
- const R0=dimsOf();let h=`<div class="card" style="margin-bottom:16px"><h2>Profil karakteristik</h2><div class="mut">Skor 0–100 per dimensi, dari rata-rata jawaban Likert (pernyataan negatif sudah dibalik). Ini gambaran kecenderungan dari instrumen latihan, bukan hasil psikotes resmi.</div><h3 style="font-size:15px;margin:14px 0 2px">Ringkasan</h3>${sintesis(R0)}<h3 style="font-size:15px;margin:14px 0 2px">Kualitas jawaban</h3>${kualitas(R0)}</div><div class="prof">`;
- subs.forEach(s=>{
-  const dims=ordDims(Object.entries(P[s])).map(([k,d])=>{const m=d.v.reduce((a,b)=>a+b,0)/d.v.length;const sd=Math.sqrt(d.v.reduce((a,b)=>a+(b-m)**2,0)/d.v.length);return{k,sc:Math.round((m-1)/4*100),sd,rg:d.rg,n:d.v.length}});
-  const sorted=dims.slice().sort((a,b)=>b.sc-a.sc),tot=dims.reduce((a,d)=>a+d.n,0),rg=dims.reduce((a,d)=>a+d.rg,0),inc=dims.filter(d=>d.n>2&&d.sd>1.3);
-  h+=`<div class="card"><h3>${esc(s)}</h3><div class="mut">${tot} jawaban</div>${dims.length<=3?bars(dims):radar(dims)}<ul class="tl">`;
-  if(s==='Minat Jalur Karier'){const t=sorted[0];h+=`<li>Paling condong ke <b>${esc(t.k)}</b> (${t.sc})${DESC[t.k]?`: ${DESC[t.k]}`:''}.</li>`;if(sorted[1]&&t.sc-sorted[1].sc<8)h+=`<li>Selisih dengan <b>${esc(sorted[1].k)}</b> (${sorted[1].sc}) tipis, jadi minatmu cukup seimbang di keduanya.</li>`}
-  else{h+=`<li>Paling menonjol: <b>${sorted.slice(0,2).map(d=>esc(d.k)+' ('+d.sc+')').join('</b>, <b>')}</b>.</li><li>Paling rendah: <b>${esc(sorted.at(-1).k)}</b> (${sorted.at(-1).sc}).</li>`}
-  if(sorted[0].sc-sorted.at(-1).sc<15)h+=`<li>Skor antardimensi rapat. Profil yang datar bisa berarti kamu fleksibel, atau terlalu sering memilih jawaban tengah.</li>`;
-  h+=`<li>Artinya: ${esc(mean(sorted[0].k,true))}${sorted.at(-1).sc<50?`; ${esc(mean(sorted.at(-1).k,false))}`:''}.</li>`;h+='</ul>';
-  if(rg/tot>0.35)h+=`<div class="note flag">${Math.round(rg/tot*100)}% jawaban "Ragu-Ragu". Terlalu banyak jawaban tengah membuat profil sulit dibaca.</div>`;
-  if(inc.length)h+=`<div class="note flag">Kurang konsisten di: ${inc.map(d=>esc(d.k)).join(', ')}. Pernyataan sejenis dijawab berbeda-beda.</div>`;
-  h+='</div>'});
- return h+'</div>'}
+
+const ASP7={"Kemampuan Interpersonal":["mudah membangun hubungan dan bekerja sama dengan beragam orang","perlu melatih inisiatif membangun hubungan kerja"],
+"Kesadaran Diri":["mengenali kekuatan, kelemahan, dan emosi sendiri","perlu lebih sering merefleksikan dampak perilaku sendiri"],
+"Kecerdasan Emosional":["mampu mengelola emosi dan memahami perasaan orang lain","perlu strategi mengelola emosi saat tertekan"],
+"Motivasi dan Komitmen":["gigih dan tetap berkomitmen menyelesaikan tugas","perlu menjaga ketekunan saat tugas berat atau membosankan"],
+"Belajar Cepat dan Mengembangkan Diri":["cepat menyerap hal baru dan aktif mengembangkan diri","perlu lebih proaktif mempelajari hal baru"],
+"Menyelesaikan Masalah":["sistematis mencari akar masalah dan solusi","perlu membiasakan diri menganalisis masalah sebelum bertindak"],
+"Berpikir Strategis":["melihat gambaran besar dan dampak jangka panjang","perlu melatih pertimbangan jangka panjang"]};
+const JALUR={E:"jabatan manajerial atau koordinasi (memimpin tim, mengambil keputusan)",I:"jabatan fungsional keahlian bidang analisis, riset, atau kebijakan",S:"jabatan pelayanan, penyuluhan, pendidikan, atau pengembangan SDM",C:"jabatan administrasi, keuangan, pengelolaan data, atau arsip",R:"jabatan teknis dan lapangan (pengawasan, perekayasaan, operasional)",A:"jabatan kreatif seperti kehumasan, desain, atau komunikasi publik"};
+function pairsKonsisten(){
+ const s4=BANK.filter(q=>q.subtes==='Kuesioner Potensi 1'),s5=BANK.filter(q=>q.subtes==='Kuesioner Potensi 2');const ans={};
+ S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const a=S.ans[si][k];if(a!==null&&(q.subtes==='Kuesioner Potensi 1'||q.subtes==='Kuesioner Potensi 2'))ans[q._i]=nz(q,q.opsi[a].poin)>3}));
+ let n=0,ok=0;s4.forEach((q,k)=>{const p=s5[k];if(p&&ans[q._i]!==undefined&&ans[p._i]!==undefined){n++;if(ans[q._i]===ans[p._i])ok++}});return{n,ok}}
+function profilPotensi(){
+ const P={},raw={y:0,n:0};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.bagian!=='Potensi'||!q.likert)return;const a=S.ans[si][k];if(a===null)return;(P[q.kompetensi]??=[]).push(nz(q,q.opsi[a].poin));raw.n++;if(q.opsi[a].teks==='Sesuai')raw.y++}));
+ const ks=Object.keys(P);if(!ks.length)return '';
+ const dims=ks.map(k=>({k,sc:Math.round((P[k].reduce((a,b)=>a+b,0)/P[k].length-1)/4*100)})),srt=dims.slice().sort((a,b)=>b.sc-a.sc);
+ const m=d=>ASP7[d.k]||[d.k,d.k];const pc=pairsKonsisten();
+ let q=[];if(pc.n>=5){const r=Math.round(pc.ok/pc.n*100);q.push(r>=70?`<li>Konsistensi pasangan butir: <b>${r}%</b> (${pc.ok}/${pc.n}). Jawaban pada pernyataan yang mirip cukup konsisten.</li>`:`<li class="flag">Konsistensi pasangan butir: <b>${r}%</b> (${pc.ok}/${pc.n}). Banyak pernyataan mirip dijawab berbeda; jawablah sesuai perilaku nyata, bukan yang terlihat ideal.</li>`)}
+ if(raw.n>=10&&raw.y/raw.n>0.9)q.push(`<li class="flag">${Math.round(raw.y/raw.n*100)}% jawaban "Sesuai". Pola menyetujui hampir semua pernyataan bisa terbaca sebagai gaya menjawab, bukan karakter.</li>`);
+ if(!q.length)q.push('<li>Belum cukup data pasangan butir untuk menilai konsistensi.</li>');
+ return `<div class="card" style="margin-bottom:16px"><h2>Profil kuesioner potensi</h2><div class="mut">Skor 0–100 per aspek dari subtes 4–5 (Sesuai/Tidak Sesuai, pernyataan negatif dibalik). Gambaran kecenderungan dari instrumen latihan, bukan hasil psikotes resmi.</div>
+ <div class="prof" style="margin-top:12px"><div>${radar(dims.map(d=>({k:d.k.replace('Belajar Cepat dan Mengembangkan Diri','Belajar Cepat'),sc:d.sc})))}</div><div>
+ <h3 style="font-size:15px;margin:4px 0">Kekuatan</h3><ul class="tl">${srt.slice(0,2).map(d=>`<li><b>${esc(d.k)}</b> (${d.sc}): ${m(d)[0]}.</li>`).join('')}</ul>
+ <h3 style="font-size:15px;margin:10px 0 4px">Relatif lebih rendah</h3><ul class="tl">${srt.slice(-2).reverse().map(d=>`<li><b>${esc(d.k)}</b> (${d.sc}): ${m(d)[1]}.</li>`).join('')}</ul>
+ <h3 style="font-size:15px;margin:10px 0 4px">Kualitas jawaban</h3><ul class="tl">${q.join('')}</ul><p class="note">Ambang 70% dan 90% adalah patokan kasar, bukan standar psikometri.</p></div></div></div>`}
+function ringkasan(){
+ const L=[];
+ // potensi kognitif
+ const cog={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.bagian!=='Potensi'||q.likert)return;const a=S.ans[si][k];const z=(cog[q.subtes]??={ok:0,n:0});z.n++;if(a!==null&&q.opsi[a].poin===5)z.ok++}));
+ const ce=Object.entries(cog).map(([k,z])=>[k,Math.round(z.ok/z.n*100)]).sort((a,b)=>b[1]-a[1]);
+ if(ce.length)L.push(`<li><b>Potensi kognitif:</b> terkuat di ${esc(ce[0][0])} (${ce[0][1]}%)${ce.length>1?`, terlemah di ${esc(ce.at(-1)[0])} (${ce.at(-1)[1]}%)`:''}.</li>`);
+ // mansoskul
+ const mk={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(!q.bagian.startsWith('Kompetensi'))return;const a=S.ans[si][k];const z=(mk[q.kompetensi]??={s:0,n:0});z.n++;z.s+=a===null?1:nz(q,q.opsi[a].poin)}));
+ const mv=Object.entries(mk).map(([k,z])=>[k,Math.round((1+(z.s/z.n-1)*3/4)*100)/100]);
+ if(mv.length){const avg=mv.reduce((a,b)=>a+b[1],0)/mv.length;const lo=mv.slice().sort((a,b)=>a[1]-b[1])[0];L.push(`<li><b>Manajerial dan sosiokultural:</b> rata-rata ${Math.round(avg*100)/100} dari 4 (${avg>=2?'memenuhi':'di bawah'} standar Ahli Pertama level 2); kompetensi terendah ${esc(lo[0])} (${lo[1]}).</li>`)}
+ // literasi
+ const ld={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.bagian!=='Literasi Digital')return;const a=S.ans[si][k];const z=(ld[q.subtes]??={ok:0,n:0});z.n++;if(a!==null&&q.opsi[a].poin===5)z.ok++}));
+ const le=Object.entries(ld);if(le.length){const tot=le.reduce((a,[,z])=>a+z.ok,0),n=le.reduce((a,[,z])=>a+z.n,0);const lo=le.map(([k,z])=>[k,z.ok/z.n]).sort((a,b)=>a[1]-b[1])[0];L.push(`<li><b>Literasi digital:</b> ${Math.round(tot/n*5*10)/10} dari 5; pilar terendah ${esc(lo[0])}.</li>`)}
+ // holland
+ const P={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(!RIA[q.kompetensi])return;const a=S.ans[si][k];const z=(P[q.kompetensi]??={s:0,n:0});z.n++;if(a!==null)z.s+=(nz(q,q.opsi[a].poin)-1)/4}));
+ if(Object.keys(P).length===6){const sc=Object.keys(P).map(k=>[k,P[k].s/P[k].n]).sort((a,b)=>b[1]-a[1]);const code=sc.slice(0,3).map(x=>RIA[x[0]][0]);L.push(`<li><b>Minat karier (Tripatha):</b> kode <b>${code.join('')}</b>. Arah yang paling sejalan: ${JALUR[code[0]]}${code[1]?`, dengan warna ${JALUR[code[1]].split(' (')[0].replace('jabatan ','')}`:''}.</li>`)}
+ if(!L.length)return '';
+ return `<div class="card" style="margin-bottom:16px"><h2>Ringkasan hasil</h2><ul class="tl">${L.join('')}</ul><p class="note">Ringkasan otomatis dari jawaban tryout latihan; bukan hasil resmi ProASN.</p></div>`}
 function radar(dims){
  const W=420,H=260,cx=W/2,cy=H/2+4,R=88,n=dims.length,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
  let g='';[25,50,75,100].forEach(l=>{g+=`<polygon points="${dims.map((_,i)=>pt(i,R*l/100).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
