@@ -1,52 +1,65 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulasi Tryout ProASN</title>
+<title>Simulasi ProASN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f5;--card:#fff;--ink:#1b2230;--mut:#5d6878;--line:#d9dee6;--nav:#123a63;--acc:#1767b3;--ok:#1f8a4c;--warn:#d99a00;--bad:#c0392b;--done:#2f7d4f}
-@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b2129;--ink:#e6e9ee;--mut:#9aa4b2;--line:#2d3540;--nav:#0d2742;--acc:#5aa2e6;--ok:#4cc07f;--warn:#e8b730;--bad:#e5735f;--done:#3f9b66}}
-*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header{background:var(--nav);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;position:sticky;top:0;z-index:5}
-header .t{font-weight:600;font-size:15px}header .s{font-size:13px;opacity:.8}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;background:rgba(255,255,255,.12);padding:4px 12px;border-radius:6px}.timer.low{background:var(--bad)}
-.wrap{max-width:1180px;margin:0 auto;padding:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+:root{--bg:#f6f6f4;--card:#fff;--raise:#f1f1ef;--ink:#1b1c1e;--sec:#4f5156;--mut:#6f7177;--line:rgba(27,28,30,.1);--acc:#2b4c8c;--acc-ink:#24427a;--ok:#1f7a4a;--warn:#a16a00;--bad:#b4342c;--done:#2b4c8c;--ease:cubic-bezier(.22,1,.36,1);--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141415;--card:#19191b;--raise:#232325;--ink:#ededed;--sec:#b0b0b5;--mut:#8b8b91;--line:rgba(237,237,237,.09);--acc:#9db6e6;--acc-ink:#9db6e6;--ok:#4cc38a;--warn:#e0b04a;--bad:#e5615b;--done:#9db6e6}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;height:56px;position:sticky;top:0;z-index:5}
+header .t{font-weight:600;font-size:15px;letter-spacing:0}header .s{font-size:13px;color:var(--mut)}
+.timer{font:500 16px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--raise)}
+.timer.low{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+@media (prefers-color-scheme:light){.card{box-shadow:0 1px 2px rgba(0,0,0,.04)}}
 .center{max-width:680px;margin:32px auto}
-h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}.mut{color:var(--mut);font-size:14px}
-.btn{padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card)}.btn:disabled{opacity:.45;cursor:default}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff}.warnb{background:var(--warn);border-color:var(--warn);color:#1b1b1b}
-.grid2{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+h1{font-size:24px;line-height:1.2;font-weight:500;margin:0 0 8px}h2{font-size:17px;line-height:1.3;font-weight:500;margin:0 0 12px}h3{font-weight:500}
+.mut{color:var(--mut);font-size:13px}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:hover:not(:disabled){background:var(--raise)}.btn:active:not(:disabled){transform:scale(.98)}.btn:disabled{opacity:.4;cursor:default}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--card)}.pri:hover:not(:disabled){background:var(--ink);opacity:.88}
+.warnb{background:var(--card)}.warnb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--warn);margin-right:8px;vertical-align:0}
+.grid2{display:grid;grid-template-columns:1fr 296px;gap:16px;align-items:start}
 @media (max-width:860px){.grid2{grid-template-columns:1fr}}
-.qhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
-.qno{font-weight:700;color:var(--ink)}
-.q{white-space:pre-line;font-size:17px;margin:0 0 18px}
-.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px;white-space:pre-line}
-.opt:hover{border-color:var(--acc)}.opt .l{flex:0 0 28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px}
-.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}.opt.sel .l{background:var(--acc);border-color:var(--acc);color:#fff}
-.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
-.panel h3{font-size:15px;margin:0 0 4px}.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}
-.nums button{height:36px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:13px;font-variant-numeric:tabular-nums}
-.nums .a{background:var(--done);border-color:var(--done);color:#fff}.nums .r{background:var(--warn);border-color:var(--warn);color:#1b1b1b}.nums .c{outline:2px solid var(--acc);outline-offset:1px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
-.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}.stat div{border:1px solid var(--line);border-radius:8px;padding:8px}.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.n{text-align:right;font-variant-numeric:tabular-nums}
-.mode{display:grid;gap:10px;margin:14px 0}.mode label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer}
-.mode label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
-.field{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:14px}.field input,.field select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;font-size:14px;margin-top:8px}
-.rv{border-top:1px solid var(--line);padding:14px 0}.rv .o{font-size:14px;padding:4px 8px;border-radius:6px;margin:2px 0;white-space:pre-line}
-.rv .k{background:color-mix(in srgb,var(--ok) 14%,transparent)}.rv .x{background:color-mix(in srgb,var(--bad) 14%,transparent)}
-.exp{font-size:14px;border-left:3px solid var(--acc);padding:6px 10px;margin-top:6px;background:color-mix(in srgb,var(--acc) 7%,transparent)}
-.pill{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
-.radars{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}.radar h3{font-size:15px;margin:0 0 2px}.radar svg{width:100%;height:auto;display:block}
-.radar text{fill:var(--mut);font-size:11px;font-family:inherit}.radar .lv{fill:var(--mut);font-size:9px}.radar ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--mut)}
-.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.prof .card{padding:16px}.prof h3{font-size:16px;margin:0 0 2px}
-.radar text{font-size:11px;fill:var(--mut)}.radar .lb{fill:var(--ink);font-size:11.5px}.tl{font-size:14px;margin:8px 0 0;padding-left:18px}.tl li{margin:2px 0}
-.note{font-size:13px;color:var(--mut);margin-top:6px}.flag{color:var(--bad)}
-.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.fg{display:inline-flex}.fq{width:64px;height:64px;border:1.5px dashed var(--mut);border-radius:4px;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--mut)}
+.qhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.qno{font-weight:500;color:var(--ink);font-family:var(--mono)}
+.q{white-space:pre-line;font-size:16px;line-height:1.6;margin:0 0 20px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 8px;white-space:pre-line;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.opt:hover{background:var(--raise)}
+.opt .l{flex:0 0 24px;height:24px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center;font:500 12px/1 var(--mono);color:var(--sec);margin-top:1px}
+.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}.opt.sel .l{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:20px}
+.panel h3{font-size:14px;margin:0 0 4px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:8px 4px;max-height:52vh;overflow:auto;padding:4px}
+.nums button{height:32px;width:32px;justify-self:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:transparent;font:400 12px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--sec);transition:background-color .15s var(--ease)}
+.nums button:hover{background:var(--raise)}
+.nums .a{background:var(--done);border-color:var(--done);color:var(--card)}.nums .r{border:2px solid var(--warn);color:var(--ink)}.nums .a.r{background:var(--done)}.nums .c{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:12px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat div{border:1px solid var(--line);border-radius:10px;padding:12px 16px}.stat b{display:block;font:500 24px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;font-weight:400}th{color:var(--mut);font-size:13px}.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mode{display:grid;gap:8px;margin:16px 0}.mode label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.mode label:hover{background:var(--raise)}.mode label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.mode input,.sec input,.subs input{accent-color:var(--acc);margin-top:4px}
+.field{display:flex;flex-direction:column;gap:4px;margin:12px 0;font-size:13px;color:var(--sec)}.field input,.field select{font:inherit;font-size:15px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px;font-size:14px;margin-top:8px}
+.rv{border-top:1px solid var(--line);padding:16px 0}.rv .o{font-size:14px;padding:4px 8px;border-radius:6px;margin:2px 0;white-space:pre-line}
+.rv .k{background:color-mix(in srgb,var(--ok) 10%,transparent)}.rv .x{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.exp{font-size:14px;color:var(--sec);border-left:2px solid var(--acc);padding:8px 12px;margin-top:8px;background:var(--raise);border-radius:0 6px 6px 0}
+.pill{font:400 12px/1 var(--mono);padding:4px 8px;border-radius:4px;border:1px solid var(--line);color:var(--sec)}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.prof .card{padding:16px}.prof h3{font-size:15px;margin:0 0 4px}
+.radar text{font-size:11px;fill:var(--mut);font-family:inherit}.radar .lb{fill:var(--sec);font-size:11.5px}
+.tl{font-size:14px;margin:8px 0 0;padding-left:20px}.tl li{margin:4px 0}
+.note{font-size:13px;color:var(--mut);margin-top:8px}.flag{color:var(--bad)}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.fg{display:inline-flex}.fq{width:64px;height:64px;border:1.5px dashed var(--mut);border-radius:4px;align-items:center;justify-content:center;font-size:24px;font-weight:500;color:var(--mut)}
 .opt svg{display:block}
+#md>.card{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:no-preference){#app>*{animation:rise .32s var(--ease) both}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 </style></head><body>
-<header><div><div class="t">Simulasi Tryout ProASN · CACT</div><div class="s" id="hs">Latihan mandiri, bukan aplikasi resmi BKN</div></div><div class="timer" id="tm" hidden></div></header>
+<header><div><div class="t">Simulasi ProASN</div><div class="s" id="hs">Latihan mandiri, bukan aplikasi resmi BKN</div></div><div class="timer" id="tm" hidden></div></header>
 <div class="wrap" id="app"></div>
 <div id="md" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:50;padding:16px"><div class="card" role="dialog" aria-modal="true" style="max-width:440px;width:100%"><p id="mdt" style="white-space:pre-line;margin:0 0 16px"></p><div class="bar" style="margin-top:0;justify-content:flex-end"><button class="btn" id="mdn">Batal</button><button class="btn pri" id="mdy">Ya</button></div></div></div>
 <script>
@@ -54,7 +67,7 @@ const BANK=[{"bagian": "Potensi", "subtes": "Pola Gambar", "kompetensi": "Pengga
 const SEQ=[{b:"Potensi",m:139},{b:"Kompetensi Manajerial dan Sosial Kultural",m:42},{b:"Literasi Digital",m:27},{b:"Preferensi Karier (Tripatha)",m:35}];
 const L="ABCDE",KEY="proasn_tryout_v1";
 const TAB=Math.random().toString(36).slice(2);let warned=false;
-window.addEventListener('storage',e=>{if(e.key!==KEY||!S||S.phase!=='exam'||warned)return;let o=null;try{o=JSON.parse(e.newValue)}catch(x){}if(o&&o.tab&&o.tab!==TAB){warned=true;ask('Tryout ini juga sedang terbuka di tab atau jendela lain. Agar jawaban tidak saling menimpa, tutup tab lain dan lanjutkan di satu tab saja.')}});
+window.addEventListener('storage',e=>{if(e.key!==KEY||!S||S.phase!=='exam'||warned)return;let o=null;try{o=JSON.parse(e.newValue)}catch(x){}if(o&&o.tab&&o.tab!==TAB){warned=true;ask('Sesi ini juga terbuka di tab atau jendela lain. Agar jawaban tidak saling menimpa, tutup tab lain dan lanjutkan di satu tab saja.')}});
 
 const $=id=>document.getElementById(id);
 function ask(msg,onYes,okOnly){const m=$('md');$('mdt').textContent=msg;const y=$('mdy'),n=$('mdn');n.hidden=!onYes||!!okOnly;y.textContent=onYes&&!okOnly?'Ya':'OK';
@@ -85,21 +98,21 @@ function unpack(h){if(h.v!==BVER||h.secs.some(x=>x.q.some(i=>i<0)||x.o.some(r=>r
  return{id:h.id,t:h.t,nama:h.nama,mode:h.mode,secs,sec:secs.length-1,i:0,ans:h.secs.map(x=>x.a),rg:h.secs.map(x=>x.r),used:h.used,left:0,phase:'done',fromHist:true}}
 function histAdd(st){if(st.fromHist)return;const a=hLoad();st.id=st.id||Date.now();st.t=st.t||Date.now();if(a.some(x=>x.id===st.id))return;a.push(pack(st));hSave(a)}
 function histHTML(){const a=hLoad().slice().reverse();if(!a.length)return '';
- const md={full:'Simulasi penuh',mini:'Tryout ringkas',sub:'Latihan per subtes'};
- return `<div class="card" style="margin-top:14px;padding:14px"><b>Riwayat tryout</b> <span class="mut">(${a.length}, tersimpan di browser ini)</span>${a.map(h=>{const s=h.sum,ok=h.v===BVER;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap"><div><div style="font-size:14px"><b>${new Date(h.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</b> · ${esc(md[h.mode]||h.mode)}</div><div class="mut">${esc(h.nama)} · ${s.tot} soal${s.pct!=null?` · skor ${s.pct}% (${s.ok}/${s.n} terbaik)`:' · Likert saja'} · ${esc(s.bag.map(b=>b.split(' ')[0]).join(', '))}${ok?'':' · <span class="flag">bank soal sudah berubah, tidak bisa dibuka</span>'}</div></div><span style="display:flex;gap:6px"><button class="btn" onclick="histDel(${h.id})">Hapus</button><button class="btn pri" ${ok?'':'disabled'} onclick="histOpen(${h.id})">Lihat hasil</button></span></div>`}).join('')}</div>`}
+ const md={full:'Simulasi lengkap',mini:'Simulasi singkat',sub:'Latihan per subtes'};
+ return `<div class="card" style="margin-top:14px;padding:14px"><b>Riwayat latihan</b> <span class="mut">(${a.length}, tersimpan di browser ini)</span>${a.map(h=>{const s=h.sum,ok=h.v===BVER;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0;flex-wrap:wrap"><div><div style="font-size:14px"><b>${new Date(h.t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</b> · ${esc(md[h.mode]||h.mode)}</div><div class="mut">${esc(h.nama)} · ${s.tot} soal${s.pct!=null?` · skor ${s.pct}% (${s.ok}/${s.n} terbaik)`:' · Likert saja'} · ${esc(s.bag.map(b=>b.split(' ')[0]).join(', '))}${ok?'':' · <span class="flag">bank soal sudah berubah, tidak bisa dibuka</span>'}</div></div><span style="display:flex;gap:6px"><button class="btn" onclick="histDel(${h.id})">Hapus</button><button class="btn pri" ${ok?'':'disabled'} onclick="histOpen(${h.id})">Lihat hasil</button></span></div>`}).join('')}</div>`}
 function histOpen(id){const h=hLoad().find(x=>x.id===id);const st=h&&unpack(h);if(!st)return ask('Sesi ini tidak bisa dibuka karena bank soalnya sudah berubah.');S=st;result()}
 function histDel(id){ask('Hapus sesi ini dari riwayat?',()=>{hSave(hLoad().filter(x=>x.id!==id));const c=load();if(c&&c.id===id)clearS();home()})}
 function home(){
  stopTimer();$('tm').hidden=true;const old=load();
- let h=`<div class="center card"><h1>Simulasi Tryout ProASN</h1><div class="mut">${BANK.length} soal · susunan mengikuti ProASN 2026 (Potensi, Mansoskul, Literasi Digital, Preferensi Karier)</div>`;
- if(old&&old.phase!=='done')h+=`<div class="card" style="margin-top:14px;padding:14px"><b>Ada sesi yang belum selesai.</b><div class="mut">${esc(old.nama||'Peserta')} · bagian ${old.sec+1} dari ${old.secs.length}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="clearS();home()">Buang</button><button class="btn pri" onclick="resume()">Lanjutkan</button></div></div>`;
+ let h=`<div class="center card"><h1>Simulasi Profiling ASN</h1><div class="mut">${BANK.length} soal dalam empat bagian: Potensi, Manajerial dan Sosial Kultural, Literasi Digital, dan Preferensi Karier</div>`;
+ if(old&&old.phase!=='done')h+=`<div class="card" style="margin-top:14px;padding:14px"><b>Ada sesi yang belum selesai</b><div class="mut">${esc(old.nama||'Peserta')} · bagian ${old.sec+1} dari ${old.secs.length}</div><div class="bar" style="margin-top:10px"><button class="btn" onclick="clearS();home()">Buang</button><button class="btn pri" onclick="resume()">Lanjutkan</button></div></div>`;
  h+=`<div class="field"><label for="nm">Nama peserta</label><input id="nm" placeholder="Nama Anda"></div>
  <div class="mode">
- <label><input type="radio" name="md" value="full" checked onchange="modeUI()"><span><b>Simulasi penuh</b><br><span class="mut">Semua bagian berurutan dengan waktu per bagian. Pembahasan muncul setelah selesai.</span></span></label>
- <label><input type="radio" name="md" value="mini" onchange="modeUI()"><span><b>Tryout ringkas</b><br><span class="mut">Semua bagian, sebagian soal dari tiap subtes, waktu disesuaikan.</span></span></label>
- <label><input type="radio" name="md" value="sub" onchange="modeUI()"><span><b>Latihan per subtes</b><br><span class="mut">Pilih subtes tertentu.</span></span></label></div>
+ <label><input type="radio" name="md" value="full" checked onchange="modeUI()"><span><b>Simulasi lengkap</b><br><span class="mut">Semua bagian berurutan dengan batas waktu. Pembahasan muncul setelah selesai</span></span></label>
+ <label><input type="radio" name="md" value="mini" onchange="modeUI()"><span><b>Simulasi singkat</b><br><span class="mut">Sebagian soal dari setiap subtes, waktu disesuaikan</span></span></label>
+ <label><input type="radio" name="md" value="sub" onchange="modeUI()"><span><b>Latihan per subtes</b><br><span class="mut">Pilih subtes yang ingin dilatih</span></span></label></div>
  <div id="opt"></div>
- <div class="bar"><span class="mut">Waktu mengikuti alokasi per bagian yang pernah diumumkan; tahun ini bisa berbeda.</span><button class="btn pri" onclick="begin()">Mulai</button></div></div>${''}`;h=h.replace(/<\/div>$/,histHTML()+'</div>');
+ <div class="bar"><span class="mut">Batas waktu mengikuti alokasi yang pernah diumumkan BKN dan dapat berbeda pada pelaksanaan resmi.</span><button class="btn pri" onclick="begin()">Mulai</button></div></div>${''}`;h=h.replace(/<\/div>$/,histHTML()+'</div>');
  $('app').innerHTML=h;modeUI()}
 function modeUI(){
  const m=document.querySelector('[name=md]:checked').value;let h='';
@@ -125,8 +138,8 @@ function intro(){
  $('app').innerHTML=`<div class="center card"><div class="mut">Bagian ${S.sec+1} dari ${S.secs.length}</div><h1>${esc(s.b)}</h1>
  <div class="stat"><div><b>${s.qs.length}</b><span class="mut">soal</span></div><div><b>${Math.round(s.sec/60)}</b><span class="mut">menit</span></div><div><b>${subs.length}</b><span class="mut">subtes</span></div></div>
  <div class="mut">${subs.map(esc).join(' · ')}</div>
- <ul class="mut" style="padding-left:18px">${s.b.startsWith('Preferensi')||s.qs.every(q=>q.likert)?'<li>Tidak ada jawaban benar atau salah. Jawablah sesuai diri Anda.</li>':'<li>Pilih satu jawaban yang paling tepat. Tidak ada pengurangan nilai untuk jawaban salah.</li>'}<li>Gunakan tombol <b>Ragu-ragu</b> untuk menandai soal yang ingin ditinjau kembali.</li><li>Waktu habis akan menutup bagian ini secara otomatis.</li></ul>
- <div class="bar"><button class="btn" onclick="ask('Akhiri tryout dan lihat hasil?',finish)">Akhiri tryout</button><button class="btn pri" onclick="S.phase='exam';S.i=0;save();exam()">Mulai bagian ini</button></div></div>`}
+ <ul class="mut" style="padding-left:18px">${s.b.startsWith('Preferensi')||s.qs.every(q=>q.likert)?'<li>Tidak ada jawaban benar atau salah. Jawablah sesuai diri Anda.</li>':'<li>Pilih satu jawaban yang paling tepat. Tidak ada pengurangan nilai untuk jawaban salah.</li>'}<li>Gunakan <b>Ragu-ragu</b> untuk menandai soal yang ingin ditinjau kembali.</li><li>Waktu habis akan menutup bagian ini secara otomatis.</li></ul>
+ <div class="bar"><button class="btn" onclick="ask('Akhiri sesi dan lihat hasil?',finish)">Akhiri sesi</button><button class="btn pri" onclick="S.phase='exam';S.i=0;save();exam()">Mulai bagian</button></div></div>`}
 function exam(){
  $('tm').hidden=false;$('hs').textContent=`${S.nama} · ${S.secs[S.sec].b}`;startTimer();render()}
 function startTimer(){stopTimer();showT();tick=setInterval(()=>{S.left--;S.used[S.sec]++;if(S.left%5===0)save();showT();if(S.left<=0){stopTimer();ask('Waktu bagian ini habis.',next,true)}},1000)}
@@ -139,27 +152,27 @@ function render(){
  h+=`<div class="bar"><button class="btn" onclick="go(S.i-1)" ${S.i?'':'disabled'}>Sebelumnya</button><button class="btn warnb" onclick="ragu()">${S.rg[S.sec][S.i]?'Batal ragu-ragu':'Ragu-ragu'}</button><button class="btn pri" onclick="${S.i<n-1?'go(S.i+1)':'endSec()'}">${S.i<n-1?'Berikutnya':'Selesai bagian'}</button></div></div>
  <div class="card panel"><h3>Nomor soal</h3><div class="mut">${done} dari ${n} terjawab</div><div class="legend"><span><i style="background:var(--done)"></i>Dijawab</span><span><i style="background:var(--warn)"></i>Ragu-ragu</span><span><i></i>Belum</span></div><div class="nums">`;
  s.qs.forEach((_,k)=>{const c=(S.rg[S.sec][k]?'r':S.ans[S.sec][k]!==null?'a':'')+(k===S.i?' c':'');h+=`<button class="${c}" onclick="go(${k})" aria-label="Soal ${k+1}">${k+1}</button>`});
- h+=`</div><div class="bar"><button class="btn" style="width:100%" onclick="endSec()">Selesaikan bagian ini</button><button class="btn" style="width:100%;color:var(--bad);border-color:var(--bad)" onclick="quit()">Akhiri tryout sekarang</button></div></div></div>`;
+ h+=`</div><div class="bar"><button class="btn" style="width:100%" onclick="endSec()">Selesaikan bagian</button><button class="btn" style="width:100%;color:var(--bad);border-color:var(--bad)" onclick="quit()">Akhiri sesi</button></div></div></div>`;
  $('app').innerHTML=h;const cur=document.querySelector('.nums .c');if(cur)cur.scrollIntoView({block:'nearest'})}
 function pick(k){S.ans[S.sec][S.i]=k;save();render()}
 function ragu(){S.rg[S.sec][S.i]=!S.rg[S.sec][S.i];save();render()}
 function go(k){S.i=Math.max(0,Math.min(k,S.secs[S.sec].qs.length-1));save();render();window.scrollTo(0,0)}
 function endSec(){const s=S.ans[S.sec],kosong=s.filter(x=>x===null).length,rg=S.rg[S.sec].filter(Boolean).length;
- ask(`Selesaikan bagian ini?${kosong?`\n${kosong} soal belum dijawab.`:''}${rg?`\n${rg} soal ditandai ragu-ragu.`:''}\nAnda tidak dapat kembali ke bagian ini.`,next)}
+ ask(`Selesaikan bagian?${kosong?`\n${kosong} soal belum dijawab.`:''}${rg?`\n${rg} soal ditandai ragu-ragu.`:''}\nAnda tidak dapat kembali ke bagian ini.`,next)}
 function next(){stopTimer();if(S.sec<S.secs.length-1){S.sec++;S.i=0;S.phase='intro';save();intro()}else finish()}
-function quit(){const sisa=S.secs.slice(S.sec+1).reduce((a,s)=>a+s.qs.length,0)+S.ans[S.sec].filter(x=>x===null).length;ask(`Akhiri tryout sekarang?\n${sisa} soal yang belum dikerjakan akan dihitung kosong. Hasil dan pembahasan tetap ditampilkan.`,finish)}
+function quit(){const sisa=S.secs.slice(S.sec+1).reduce((a,s)=>a+s.qs.length,0)+S.ans[S.sec].filter(x=>x===null).length;ask(`Akhiri sesi?\n${sisa} soal yang belum dikerjakan akan dihitung kosong. Hasil dan pembahasan tetap ditampilkan.`,finish)}
 function finish(){stopTimer();S.phase='done';S.id=S.id||Date.now();S.t=S.t||Date.now();save();histAdd(S);result()}
 
 function result(){
- $('tm').hidden=true;$('hs').textContent=`${S.nama} · Hasil tryout`;
+ $('tm').hidden=true;$('hs').textContent=`${S.nama} · Hasil latihan`;
  const rows=[];let totS=0,totM=0,lik=0;
  S.secs.forEach((s,si)=>{const g={};s.qs.forEach((q,k)=>{if(q.likert){lik++;return}const a=S.ans[si][k],mx=Math.max(...q.opsi.map(o=>o.poin));g[q.subtes]??={b:s.b,s:0,m:0,ok:0,n:0,kos:0};const r=g[q.subtes];r.n++;r.m+=mx;if(a===null){r.kos++;return}r.s+=q.opsi[a].poin;if(q.opsi[a].poin===mx)r.ok++});
   Object.entries(g).forEach(([k,v])=>{rows.push([k,v]);totS+=v.s;totM+=v.m})});
- let h=`<div class="card" style="margin-bottom:16px"><h1>Hasil tryout</h1><div class="mut">${esc(S.nama)} · ${S.mode==='full'?'Simulasi penuh':S.mode==='mini'?'Tryout ringkas':'Latihan per subtes'}</div>
- <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">skor soal bernilai</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">jawaban terbaik</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">menit terpakai</span></div></div>
- <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Terbaik</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
- ${lik?`<p class="mut">${lik} item Likert (gaya kerja dan preferensi karier) tidak dinilai benar-salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
- <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Tampilkan hanya yang belum optimal</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin hasil untuk dianalisis</button><button class="btn pri" onclick="clearS();home()">Tryout baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${ringkasan()}${psikogram()}${laporanResmi()}${holland()}${kemampuan()}${profilPotensi()}<div class="card" id="rv"></div>`;
+ let h=`<div class="card" style="margin-bottom:16px"><h1>Hasil latihan</h1><div class="mut">${esc(S.nama)} · ${S.mode==='full'?'Simulasi lengkap':S.mode==='mini'?'Simulasi singkat':'Latihan per subtes'}</div>
+ <div class="stat"><div><b>${totM?Math.round(totS/totM*100):0}%</b><span class="mut">Skor soal berkunci</span></div><div><b>${rows.reduce((a,[,v])=>a+v.ok,0)}/${rows.reduce((a,[,v])=>a+v.n,0)}</b><span class="mut">Jawaban tepat</span></div><div><b>${Math.round(S.used.reduce((a,b)=>a+b,0)/60)}</b><span class="mut">Menit terpakai</span></div></div>
+ <table><tr><th>Bagian</th><th>Subtes</th><th class="n">Skor</th><th class="n">Tepat</th><th class="n">Kosong</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(v.b)}</td><td>${esc(k)}</td><td class="n">${v.s}/${v.m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.kos}</td></tr>`).join('')}</table>
+ ${lik?`<p class="mut">${lik} butir sikap kerja dan preferensi karier tidak dinilai benar atau salah.</p>`:''}<p class="mut">ProASN adalah pemetaan profil, bukan seleksi lulus/gagal. Skor ini hanya untuk latihan.</p>
+ <div class="bar"><label class="mut"><input type="checkbox" id="wr" onchange="review()"> Hanya soal yang belum tepat</label><span style="display:flex;gap:8px;flex-wrap:wrap">${S.fromHist?'<button class="btn" onclick="home()">Kembali ke riwayat</button>':''}<button class="btn" onclick="showExport()">Salin ringkasan</button><button class="btn pri" onclick="clearS();home()">Mulai sesi baru</button></span></div><div id="exp" hidden style="margin-top:12px"><div class="mut" id="expm"></div><textarea id="expt" readonly rows="10" style="width:100%;font:13px/1.4 ui-monospace,monospace;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></textarea></div></div>${ringkasan()}${psikogram()}${laporanResmi()}${holland()}${kemampuan()}${profilPotensi()}<div class="card" id="rv"></div>`;
  $('app').innerHTML=h;review()}
 
 const DESC={
@@ -173,7 +186,7 @@ const AXIS=["Ketelitian","Kepatuhan terhadap Aturan","Stabilitas Emosi","Ketahan
 "Aspirasi Kepemimpinan","Pengaruh pada Kebijakan","Aspirasi Kepakaran","Pengembangan Pendidikan","Mobilitas Penugasan","Stabilitas Posisi",
 "Analisis Data","Perencanaan dan Kebijakan","Teknologi Informasi","Administrasi dan Keuangan","Koordinasi Lapangan","Pelayanan dan Komunikasi"];
 const ordDims=e=>e.slice().sort((a,b)=>{const i=AXIS.indexOf(a[0]),j=AXIS.indexOf(b[0]);return(i<0?99:i)-(j<0?99:j)});
-function bars(dims){return `<div style="margin:12px 0">${dims.map(d=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(d.k)}</span><b style="color:var(--acc)">${d.sc}</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${d.sc}%;background:var(--acc);border-radius:5px"></div></div></div>`).join('')}</div>`}
+function bars(dims){return `<div style="margin:12px 0">${dims.map(d=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(d.k)}</span><b style="color:var(--acc)">${d.sc}</b></div><div style="height:6px;background:var(--raise);border-radius:4px"><div style="height:100%;width:${d.sc}%;background:var(--acc);border-radius:5px"></div></div></div>`).join('')}</div>`}
 function exportText(){
  const L2=[`HASIL TRYOUT PROASN · ${S.nama} · ${new Date().toLocaleString('id-ID')}`];
  const g={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const a=S.ans[si][k];if(q.forced)return;const key=q.subtes+(q.likert?' | '+q.kompetensi:'');const r=(g[key]??={b:q.bagian,lik:!!q.likert,s:0,m:0,n:0,ok:0,kos:0,rg:0});r.n++;if(a===null){r.kos++;return}const p=q.opsi[a].poin,mx=Math.max(...q.opsi.map(o=>o.poin));
@@ -261,22 +274,22 @@ function holland(){const P={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const 
  return `<div class="card" style="margin-bottom:16px"><h2>Tripatha Karier: kode minat ${code}</h2><div class="mut">Kode tiga huruf Holland (RIASEC): tiga tipe minat tertinggi, huruf pertama paling dominan. Skor 0–100 per tipe dari jawaban suka/mampu/tertarik dan penilaian diri skala 1–6.</div>
  <div class="prof" style="margin-top:12px"><div>${radar(Object.keys(RIA).map(k=>({k:k+' ('+RIA[k][0]+')',sc:sc.find(d=>d.k===k).sc})))}</div><div><ul class="tl">${sc.slice(0,3).map((d,i)=>`<li><b>${RIA[d.k][0]} · ${d.k}</b> (${d.sc}): ${RIA[d.k][1]}${i===0?'. Ini minat paling dominan':''}.</li>`).join('')}</ul>
  <p style="margin:8px 0 0">Arah jalur yang paling sejalan: <b>${JALUR[RIA[sc[0].k][0]]}</b>.</p>${tie?`<p class="note">Skor tipe ketiga dan keempat sama (${sc[2].k} dan ${sc[3].k}), jadi huruf ketiga bisa dibaca bergantian.</p>`:''}
- <p class="note">Tipe terendah: ${sc.at(-1).k} (${sc.at(-1).sc}). Butir disusun penyusun tryout dengan mengadaptasi pola Self-Directed Search; bukan instrumen resmi BKN.</p></div></div></div>`}
+ <p class="note">Tipe terendah: ${sc.at(-1).k} (${sc.at(-1).sc}). Butir disusun penyusun latihan dengan mengadaptasi pola Self-Directed Search; bukan instrumen resmi BKN.</p></div></div></div>`}
 const ASPEK={"Pola Gambar":"Kemampuan Intelektual","Kecepatan dan Ketelitian":"Kemampuan Intelektual","Berpikir Kritis":"Berpikir Kritis dan Strategis"};
 function psikogram(){const A={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(q.bagian!=='Potensi')return;const a=S.ans[si][k];let asp,v;
   if(q.likert){asp=q.kompetensi==='Berpikir Strategis'?'Berpikir Kritis dan Strategis':q.kompetensi;if(a===null)return;v=(nz(q,q.opsi[a].poin)-1)/4}else{asp=ASPEK[q.subtes]||q.subtes;v=a!==null&&q.opsi[a].poin===5?1:0}
   const z=(A[asp]??={s:0,n:0});z.s+=v;z.n++}));
  const ks=Object.keys(A);if(!ks.length)return '';const cat=p=>p>=80?['Tinggi','var(--ok)']:p>=60?['Menengah','var(--warn)']:['Rendah','var(--bad)'];
- return `<div class="card" style="margin-bottom:16px"><h2>Psikogram potensi</h2><div class="mut">Kategori mengikuti cara baca hasil ProASN: tinggi 80–100%, menengah 60 sampai di bawah 80%, rendah di bawah 60%. Pemetaan subtes ke aspek adalah perkiraan penyusun tryout.</div><div style="margin:12px 0">${ks.map(k=>{const p=Math.round(A[k].s/A[k].n*100),[c,col]=cat(p);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b style="color:${col}">${p}% · ${c}</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${p}%;background:${col};border-radius:5px"></div></div></div>`}).join('')}</div></div>`}
+ return `<div class="card" style="margin-bottom:16px"><h2>Psikogram potensi</h2><div class="mut">Kategori mengikuti cara baca hasil ProASN: tinggi 80–100%, menengah 60 sampai di bawah 80%, rendah di bawah 60%. Pemetaan subtes ke aspek adalah perkiraan penyusun latihan.</div><div style="margin:12px 0">${ks.map(k=>{const p=Math.round(A[k].s/A[k].n*100),[c,col]=cat(p);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b style="color:${col}">${p}% · ${c}</b></div><div style="height:6px;background:var(--raise);border-radius:4px"><div style="height:100%;width:${p}%;background:var(--acc);border-radius:4px"></div></div></div>`}).join('')}</div></div>`}
 function laporanResmi(){
  const mk={},ld={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{const a=S.ans[si][k];
   if(q.bagian.startsWith('Kompetensi')&&!q.likert){const z=(mk[q.kompetensi]??={s:0,n:0});z.n++;z.s+=a===null?1:nz(q,q.opsi[a].poin)}
   if(q.bagian==='Literasi Digital'){const z=(ld[q.subtes]??={ok:0,n:0});z.n++;if(a!==null&&q.opsi[a].poin===5)z.ok++}}));
  let h='';const km=KOMP.filter(k=>mk[k]);
  if(km.length){const val=k=>Math.round((1+(mk[k].s/mk[k].n-1)*3/4)*100)/100;const vs=km.map(val),tot=vs.reduce((a,b)=>a+b,0),lvl=Math.floor(tot/km.length+1e-9);
-  h+=`<div class="card" style="margin-bottom:16px"><h2>Manajerial dan Sosiokultural</h2><div class="mut">Skala 1–4 per kompetensi, mengikuti tampilan laporan ProASN. Standar jabatan Ahli Pertama: level 2. Konversi dari skor soal ke skala 1–4 adalah perkiraan penyusun tryout.</div>
+  h+=`<div class="card" style="margin-bottom:16px"><h2>Manajerial dan Sosiokultural</h2><div class="mut">Skala 1–4 per kompetensi, mengikuti tampilan laporan ProASN. Standar jabatan Ahli Pertama: level 2. Konversi dari skor soal ke skala 1–4 adalah perkiraan penyusun latihan.</div>
   <div class="prof" style="margin-top:12px"><div>${radar(km.map((k,i)=>({k:k.replace('Pengembangan Diri dan Orang Lain','Pengembangan Diri & Orla'),sc:Math.round((vs[i]-1)/3*100),lab:vs[i]})))}</div><div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${km.map((k,i)=>{const[c,col]=kat(vs[i],2);return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center"><div class="mut" style="font-size:12px;text-transform:uppercase">${esc(k)}</div><div style="font-size:22px;font-weight:700;color:${col}">${vs[i]}<span class="mut" style="font-size:13px;font-weight:400"> /4</span></div><div style="font-size:12px;color:${col}">${c}</div></div>`}).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${km.map((k,i)=>{const[c,col]=kat(vs[i],2);return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center"><div class="mut" style="font-size:12px">${esc(k)}</div><div style="font:500 22px/1.2 var(--mono);color:var(--ink)">${vs[i]}<span class="mut" style="font-size:13px;font-weight:400"> /4</span></div><div style="font-size:12px;color:${col}">${c}</div></div>`}).join('')}</div>
   <table style="margin-top:12px"><tr><td>Level kompetensi</td><td class="n"><b>${lvl}</b></td></tr><tr><td>Nilai kuantitatif (jumlah ${km.length} kompetensi, maks. ${km.length*4})</td><td class="n"><b>${Math.round(tot*100)/100}</b></td></tr></table></div></div>`;
   const low=km.map((k,i)=>[k,vs[i]]).sort((a,b)=>a[1]-b[1]);const hi=low.slice().reverse();
   h+=`<h3 style="font-size:15px;margin:12px 0 4px">Deskripsi</h3><p style="margin:4px 0">Secara umum, kompetensi manajerial dan sosiokultural Anda berada pada <b>level ${lvl}</b>, ${lvl>=3?'di atas':lvl>=2?'sesuai dengan':'di bawah'} standar jabatan Ahli Pertama. Kekuatan relatif ada pada <b>${esc(hi[0][0])}</b> (${hi[0][1]})${hi[1]?` dan <b>${esc(hi[1][0])}</b> (${hi[1][1]})`:''}.</p>
@@ -285,7 +298,7 @@ function laporanResmi(){
  if(lk.length){const vs=lk.map(k=>Math.round(ld[k].ok/ld[k].n*5*10)/10),avg=vs.reduce((a,b)=>a+b,0)/lk.length;
   const lvLD=avg>=4.5?'Mahir':avg>=3.5?'Cakap':avg>=2.5?'Dasar':'Perlu pengembangan';
   h+=`<div class="card" style="margin-bottom:16px"><h2>Literasi Digital</h2><div class="mut">Skala 0–5 per pilar, seperti bagian Kompetensi Digital di laporan ProASN. Label level adalah perkiraan; ambang resminya tidak dipublikasikan.</div>
-  <div class="prof" style="margin-top:12px"><div>${radar(lk.map((k,i)=>({k,sc:Math.round(vs[i]/5*100),lab:vs[i]})))}</div><div>${lk.map((k,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>${vs[i]}/5</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${vs[i]*20}%;background:var(--acc);border-radius:5px"></div></div></div>`).join('')}
+  <div class="prof" style="margin-top:12px"><div>${radar(lk.map((k,i)=>({k,sc:Math.round(vs[i]/5*100),lab:vs[i]})))}</div><div>${lk.map((k,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>${vs[i]}/5</b></div><div style="height:6px;background:var(--raise);border-radius:4px"><div style="height:100%;width:${vs[i]*20}%;background:var(--acc);border-radius:4px"></div></div></div>`).join('')}
   <table><tr><td>Rata-rata pilar</td><td class="n"><b>${Math.round(avg*10)/10} /5</b></td></tr><tr><td>Kategori (perkiraan)</td><td class="n"><b>${lvLD}</b></td></tr></table></div></div>
   <p class="note">Laporan resmi juga memuat blok Teknologi dan Infrastruktur (Tata Kelola TI, Infrastruktur TI, Sistem Informasi dan Multimedia). Blok ini tidak disimulasikan di tryout. Pada contoh laporan resmi, nilainya 0/5 untuk peserta non-TI.</p></div>`}
  return h}
@@ -296,7 +309,7 @@ function kemampuan(){
  const ks=Object.entries(g);if(!ks.length)return '';
  const lv=p=>p>=80?['Kuat','var(--ok)']:p>=60?['Cukup','var(--warn)']:['Perlu latihan','var(--bad)'];
  let h=`<div class="card" style="margin-bottom:16px"><h2>Peta kemampuan</h2><div class="mut">Persentase skor dari skor maksimum per subtes.</div><div style="margin:12px 0">`;
- ks.forEach(([k,r])=>{const p=Math.round(r.s/r.m*100),[l,c]=lv(p);h+=`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(k)} <span class="mut">· ${r.ok}/${r.n} jawaban terbaik</span></span><b style="color:${c}">${p}% · ${l}</b></div><div style="height:10px;background:var(--line);border-radius:5px"><div style="height:100%;width:${p}%;background:${c};border-radius:5px"></div></div></div>`});
+ ks.forEach(([k,r])=>{const p=Math.round(r.s/r.m*100),[l,c]=lv(p);h+=`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(k)} <span class="mut">· ${r.ok}/${r.n} jawaban terbaik</span></span><b style="color:${c}">${p}% · ${l}</b></div><div style="height:6px;background:var(--raise);border-radius:4px"><div style="height:100%;width:${p}%;background:var(--acc);border-radius:4px"></div></div></div>`});
  h+='</div>';const sorted=ks.map(([k,r])=>[k,Math.round(r.s/r.m*100)]).sort((a,b)=>a[1]-b[1]);const tips={"Pola Gambar":"baca per baris: cek apakah kolom 3 hasil penggabungan, pengurangan, atau beda garis kolom 1 dan 2; untuk bidang hitam, pastikan setiap bentuk muncul sekali per baris dan kolom","Kecepatan dan Ketelitian":"bandingkan digit dari kiri; untuk bilangan negatif, yang nilai mutlaknya lebih kecil justru lebih besar; jaga ritme, jangan terpaku satu soal","Berpikir Kritis":"nilai hanya berdasarkan teks: Benar bila pasti mengikuti, Salah bila bertentangan, Data Tidak Cukup bila teks tidak memberi petunjuk","Kemampuan Verbal":"perbanyak latihan sinonim, antonim, dan analogi; cek makna kata di KBBI","Kemampuan Numerik":"latih deret angka dan persentase dengan batas waktu","Penalaran Logis":"latih silogisme (semua/sebagian/tidak ada) dan soal urutan dengan menggambar diagram","Penalaran Abstrak":"cari satu aturan pola dulu (jumlah, rotasi, atau posisi) sebelum melihat opsi","Manajerial":"pilih opsi yang bertindak sendiri, menuntaskan masalah, dan tetap dalam aturan","Sosial Kultural":"utamakan sikap netral, menghargai perbedaan, dan merujuk ke pihak berwenang","Digital Safety":"ingat: jangan klik tautan mencurigakan, jangan bagikan kata sandi, laporkan ke TI","Digital Ethics":"verifikasi dulu sebelum menyebarkan, cantumkan sumber","Digital Skills":"utamakan kanal resmi dan kolaborasi dengan kontrol akses","Digital Culture":"jaga netralitas dan martabat ASN di media sosial"};
  const weak=sorted.filter(([,p])=>p<70).slice(0,3);
  if(weak.length)h+=`<h3 style="font-size:15px;margin:8px 0 4px">Prioritas latihan</h3><ul class="tl">${weak.map(([k,p])=>`<li><b>${esc(k)}</b> (${p}%)${tips[k]?': '+tips[k]:''}.</li>`).join('')}</ul>`;
@@ -347,7 +360,7 @@ function ringkasan(){
  const P={};S.secs.forEach((s,si)=>s.qs.forEach((q,k)=>{if(!RIA[q.kompetensi])return;const a=S.ans[si][k];const z=(P[q.kompetensi]??={s:0,n:0});z.n++;if(a!==null)z.s+=(nz(q,q.opsi[a].poin)-1)/4}));
  if(Object.keys(P).length===6){const sc=Object.keys(P).map(k=>[k,P[k].s/P[k].n]).sort((a,b)=>b[1]-a[1]);const code=sc.slice(0,3).map(x=>RIA[x[0]][0]);L.push(`<li><b>Minat karier (Tripatha):</b> kode <b>${code.join('')}</b>. Arah yang paling sejalan: ${JALUR[code[0]]}${code[1]?`, dengan warna ${JALUR[code[1]].split(' (')[0].replace('jabatan ','')}`:''}.</li>`)}
  if(!L.length)return '';
- return `<div class="card" style="margin-bottom:16px"><h2>Ringkasan hasil</h2><ul class="tl">${L.join('')}</ul><p class="note">Ringkasan otomatis dari jawaban tryout latihan; bukan hasil resmi ProASN.</p></div>`}
+ return `<div class="card" style="margin-bottom:16px"><h2>Ringkasan hasil</h2><ul class="tl">${L.join('')}</ul><p class="note">Disusun otomatis dari jawaban latihan, bukan hasil resmi ProASN.</p></div>`}
 function radar(dims){
  const W=420,H=260,cx=W/2,cy=H/2+4,R=88,n=dims.length,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
  let g='';[25,50,75,100].forEach(l=>{g+=`<polygon points="${dims.map((_,i)=>pt(i,R*l/100).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
